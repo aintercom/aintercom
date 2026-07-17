@@ -190,7 +190,7 @@
         "name":"La livraison, c'est cher ? Vous venez jusqu'où ?",
         "acceptedAnswer":{
           "@type":"Answer",
-          "text":"Le retrait à Meximieux est toujours gratuit. Pour la livraison sur site, les frais de déplacement sont calculés au réel : 0,50€/km A/R depuis Meximieux (barème fiscal 2026). L'installation sur site est incluse. Pas de supplément."
+          "text":"Le retrait à Meximieux est toujours gratuit. Pour la livraison sur site, les frais de déplacement sont calculés au réel : 0,50€/km A/R depuis Meximieux, tout compris (péage inclus). L'installation sur site est incluse. Pas de supplément."
         }
       },
       {
@@ -1496,7 +1496,7 @@ footer::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;back
               </div>
               <div class="sim-result-rows">
                 <div class="sim-result-row"><span class="sim-rl">Location matériel</span><span class="sim-rv" id="sim-d-loc">89 €</span></div>
-                <div class="sim-result-row"><span class="sim-rl">Déplacement A/R (0,50 €/km)</span><span class="sim-rv" id="sim-d-dep">Gratuit · retrait portail</span></div>
+                <div class="sim-result-row"><span class="sim-rl">Déplacement livraison + reprise (0,50 €/km)</span><span class="sim-rv" id="sim-d-dep">Gratuit · retrait portail</span></div>
                 <div class="sim-result-row sim-result-row-accent"><span class="sim-rl">Acompte 30% à la signature</span><span class="sim-rv" id="sim-d-acompte">24 €</span></div>
                 <div class="sim-result-row sim-result-row-accent"><span class="sim-rl">Solde 70% sous 30 jours</span><span class="sim-rv" id="sim-d-solde">55 €</span></div>
               </div>
@@ -1676,13 +1676,13 @@ function simUpdate() {
   const jours   = parseInt(document.getElementById('sim-duree').value);
   const km      = simCurrentKm;
   const price   = simCalcPrice(simPack, simSeg, jours);
-  const dep     = km === 0 ? 0 : Math.round(km * 2 * 0.5);
+  const dep     = km === 0 ? 0 : Math.round(km * 4 * 0.5);
   const total   = price + dep;
   const acompte = Math.round(total * 0.30);
   const solde   = total - acompte;
   const pj      = Math.round(price / jours);
   document.getElementById('sim-duree-out').textContent   = jours === 1 ? '1 jour' : jours + ' jours';
-  document.getElementById('sim-km-out').textContent      = km === 0 ? 'Retrait portail · gratuit' : (km * 2) + ' km A/R · déplacement calculé';
+  document.getElementById('sim-km-out').textContent      = km === 0 ? 'Retrait portail · gratuit' : (km * 4) + ' km · 2 A/R (livraison + reprise)';
   document.getElementById('sim-total-price').textContent = total + ' €';
   document.getElementById('sim-palier').textContent      = simPalierLabel(simPack, simSeg, jours);
   document.getElementById('sim-pj-display').textContent  = pj + ' €';
@@ -1744,7 +1744,7 @@ function simBuildDevisPdf(logo) {
   const jours = parseInt(document.getElementById('sim-duree').value);
   const km = simCurrentKm;
   const price = simCalcPrice(simPack, simSeg, jours);
-  const dep = km === 0 ? 0 : Math.round(km * 2 * 0.5);
+  const dep = km === 0 ? 0 : Math.round(km * 4 * 0.5);
   const total = price + dep;
   const acompte = Math.round(total * 0.30);
   const solde = total - acompte;
@@ -1807,7 +1807,7 @@ function simBuildDevisPdf(logo) {
   doc.setTextColor(20,20,30); doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
   doc.text('Objet : Location matériel · ' + pkd.name, M, 110);
   doc.text('Durée : ' + dureeLbl, M, 116);
-  let lieuLine = km === 0 ? 'Retrait à Meximieux (gratuit)' : ('Livraison' + (simDestLabel ? ' · ' + simDestLabel : '') + ' · ' + (km*2) + ' km A/R');
+  let lieuLine = km === 0 ? 'Retrait à Meximieux (gratuit)' : ('Livraison' + (simDestLabel ? ' · ' + simDestLabel : '') + ' · ' + (km*4) + ' km · 2 A/R (livraison + reprise)');
   doc.text('Lieu : ' + lieuLine, M, 122);
 
   // === TABLEAU PRIX ===
@@ -1815,7 +1815,7 @@ function simBuildDevisPdf(logo) {
   const desc = pkd.name + ' · ' + segLabel + '\nDétail du matériel fourni :\n' + pkd.items.map(i => '· ' + i).join('\n');
   rows.push([desc, '1 unité', fmt(price), '0 %', fmt(price)]);
   if (dep > 0) {
-    rows.push(['Frais de déplacement A/R\n' + (km*2) + ' km × 0,50 €/km depuis Meximieux', '1 unité', fmt(dep), '0 %', fmt(dep)]);
+    rows.push(['Frais de déplacement · livraison + reprise (2 A/R)\n' + (km*4) + ' km × 0,50 €/km depuis Meximieux', '1 unité', fmt(dep), '0 %', fmt(dep)]);
   }
   doc.autoTable({
     startY: 132,
@@ -2131,7 +2131,7 @@ function simNotifyDevis(d) {
         </div>
         <div class="fqi">
           <div class="fqi-q" onclick="toggleFaq(this)"><span>La livraison, c'est cher ? Vous venez jusqu'où ?</span><div class="fqi-tog"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div></div>
-          <div class="fqi-a"><div class="fqi-a-inner">Le retrait à Meximieux est toujours gratuit. Pour la livraison sur site, les frais de déplacement sont calculés au réel : 0,50€/km A/R depuis Meximieux (barème fiscal 2026). L'installation sur site est incluse. Pas de supplément. Utilisez le simulateur dans la section Zone pour estimer le coût exact selon votre adresse.</div></div>
+          <div class="fqi-a"><div class="fqi-a-inner">Le retrait à Meximieux est toujours gratuit. Pour la livraison sur site, les frais de déplacement sont calculés au réel : 0,50€/km A/R depuis Meximieux, tout compris (péage inclus). L'installation sur site est incluse. Pas de supplément. Utilisez le simulateur dans la section Zone pour estimer le coût exact selon votre adresse.</div></div>
         </div>
         <div class="fqi">
           <div class="fqi-q" onclick="toggleFaq(this)"><span>Est-ce qu'il faut des autorisations pour utiliser les radios ?</span><div class="fqi-tog"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div></div>
@@ -2445,8 +2445,8 @@ function zoneSetPickup() {
 
 function zoneSimUpdate() {
   const km = zoneCurrentKm;
-  const dep = km === 0 ? 0 : Math.round(km * 2 * 0.5);
-  document.getElementById('zone-km-out').textContent = km === 0 ? 'Non renseignée' : (km * 2) + ' km A/R';
+  const dep = km === 0 ? 0 : Math.round(km * 4 * 0.5);
+  document.getElementById('zone-km-out').textContent = km === 0 ? 'Non renseignée' : (km * 4) + ' km · 2 A/R (livraison + reprise)';
   document.getElementById('zone-dep-val').textContent = km === 0 ? 'Gratuit · retrait portail' : dep + ' €';
 }
 
@@ -2557,8 +2557,8 @@ function aicSetupAddressWidget(inputId, suggId, loadId, resultId, onDistanceChan
             });
             return;
           }
-          const kmAR = km * 2;
-          result.innerHTML = '<span class="addr-check">✓</span><span class="addr-result-text"><strong>' + label + '</strong><br>Distance A/R : <strong>' + kmAR + ' km</strong> (' + km + ' km × 2)</span><button type="button" class="addr-clear" title="Effacer">×</button>';
+          const kmTotal = km * 4;
+          result.innerHTML = '<span class="addr-check">✓</span><span class="addr-result-text"><strong>' + label + '</strong><br>Distance totale : <strong>' + kmTotal + ' km</strong> (' + km + ' km × 2 trajets aller-retour · livraison + reprise)</span><button type="button" class="addr-clear" title="Effacer">×</button>';
           result.style.display = 'flex';
           result.querySelector('.addr-clear').addEventListener('click', () => {
             input.value = '';
