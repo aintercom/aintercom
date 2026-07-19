@@ -804,6 +804,8 @@ nav{position:sticky;top:0;z-index:500;height:var(--nav-h);display:flex;align-ite
 .sim-devis-btn:disabled{opacity:0.6;cursor:wait}
 .sim-devis-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .sim-devis-note{font-size:0.7rem;color:var(--muted);text-align:center;padding:10px 16px 14px;background:var(--white);margin:0;line-height:1.5}
+.sim-final-cta{display:block;text-align:center;font-family:'Sora',sans-serif;font-weight:700;font-size:0.82rem;color:var(--blue);background:var(--bg);border:1.5px solid var(--border-md);border-radius:9px;padding:12px 16px;margin:12px 16px 0}
+.sim-final-cta:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
 @media(max-width:720px){
   .sim-body{grid-template-columns:1fr}
   .sim-result{position:static;margin-top:16px}
@@ -1168,7 +1170,7 @@ footer::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;back
       <a class="hero-pill" href="/seminaires-corporate/" data-i18n="pill.corpo">🏢 Corporate, séminaires &amp; conférences</a>
     </div>
     <div class="hero-ctas">
-      <a href="#contact" class="hero-cta-primary">
+      <a href="#tarifs" class="hero-cta-primary" onclick="setTimeout(()=>simToggleOpen(document.getElementById('sim-open-btn')),400)">
         <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.43 2 2 0 0 1 3.58 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.96a16 16 0 0 0 6.13 6.13l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
         <span data-i18n="hero.cta1">Obtenir un devis gratuit</span>
       </a>
@@ -1504,7 +1506,8 @@ footer::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;back
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 <span id="sim-devis-label">Télécharger ce devis (PDF)</span>
               </button>
-              <p class="sim-devis-note">Devis à titre indicatif · à envoyer à votre trésorier·ère ou à conserver pour votre production. Pour réserver effectivement, contactez-nous : nous établirons le devis officiel avec nos CGL.</p>
+              <a href="#contact" class="sim-final-cta">Ce tarif vous convient ? Demandez le devis officiel →</a>
+              <p class="sim-devis-note">Devis à titre indicatif · à envoyer à votre trésorier·ère ou à conserver pour votre production. Le prix affiché est calculé automatiquement, sans marge cachée.</p>
             </div>
           </div><!-- /sim-body -->
         </div>
@@ -2318,7 +2321,7 @@ function simNotifyDevis(d) {
 </footer>
 
 <!-- STICKY MOBILE CTA -->
-<a href="#contact" class="sticky-cta" data-i18n="mob.cta">Demander un devis →</a>
+<a href="#tarifs" class="sticky-cta" data-i18n="mob.cta" onclick="setTimeout(()=>simToggleOpen(document.getElementById('sim-open-btn')),400)">Demander un devis →</a>
 
 <script>
 /* ── TRANSLATIONS ── */
