@@ -2468,10 +2468,13 @@ let AIC_DEPART_COORDS = [5.1946, 45.9066]; // [lon, lat] approximatif, sera affi
 })();
 
 // Recherche d'adresses via l'API officielle française (gratuite, sans clé)
+// Biaisée sur les coordonnées de Meximieux pour éviter les homonymes lointains
+// (ex: "Chambéry" 49-Maine-et-Loire vs la vraie Chambéry 73-Savoie)
 async function aicGeocode(query) {
   if (!query || query.length < 3) return [];
   try {
-    const res = await fetch('https://api-adresse.data.gouv.fr/search/?q=' + encodeURIComponent(query) + '&limit=5');
+    const lat = AIC_DEPART_COORDS[1], lon = AIC_DEPART_COORDS[0];
+    const res = await fetch('https://api-adresse.data.gouv.fr/search/?q=' + encodeURIComponent(query) + '&limit=5&lat=' + lat + '&lon=' + lon);
     const data = await res.json();
     return data.features || [];
   } catch(e) {
@@ -2480,14 +2483,17 @@ async function aicGeocode(query) {
 }
 
 // Calcule la distance routière (aller simple) entre deux points GPS via OSRM public
+// Retient l'itinéraire le plus COURT en km parmi les alternatives (pas forcément le plus rapide),
+// pour facturer le trajet le plus économique plutôt que l'autoroute par défaut.
 async function aicRouteDistanceKm(coordsA, coordsB) {
   if (!coordsA || !coordsB) return null;
   try {
-    const url = 'https://router.project-osrm.org/route/v1/driving/' + coordsA[0] + ',' + coordsA[1] + ';' + coordsB[0] + ',' + coordsB[1] + '?overview=false';
+    const url = 'https://router.project-osrm.org/route/v1/driving/' + coordsA[0] + ',' + coordsA[1] + ';' + coordsB[0] + ',' + coordsB[1] + '?overview=false&alternatives=true';
     const res = await fetch(url);
     const data = await res.json();
     if (data.routes && data.routes.length > 0) {
-      return Math.round(data.routes[0].distance / 1000);
+      const shortest = Math.min(...data.routes.map(r => r.distance));
+      return Math.round(shortest / 1000);
     }
     return null;
   } catch(e) {
