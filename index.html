@@ -1124,7 +1124,7 @@ footer::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;back
       <a href="#contact">Contact</a>
     </div>
     <div class="nav-right">
-      <a href="#contact" class="btn-devis">Réserver un kit →</a>
+      <a href="#tarifs" class="btn-devis" onclick="setTimeout(()=>simToggleOpen(document.getElementById('sim-open-btn')),400)">Réserver un kit →</a>
       <div class="burger" onclick="toggleMenu()">
         <span></span><span></span><span></span>
       </div>
@@ -1140,7 +1140,7 @@ footer::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;back
   <a href="#zone" onclick="toggleMenu()">Zone d'intervention</a>
   <a href="#genese" onclick="toggleMenu()">Notre histoire</a>
   <a href="#faq" onclick="toggleMenu()">FAQ</a>
-  <a href="#contact" onclick="toggleMenu()">Réserver un kit</a>
+  <a href="#tarifs" onclick="toggleMenu();setTimeout(()=>simToggleOpen(document.getElementById('sim-open-btn')),400)">Réserver un kit</a>
 </div>
 
 <!-- HERO -->
@@ -2277,7 +2277,7 @@ function simNotifyDevis(d) {
         <a href="#zone">Zone d'intervention</a>
         <a href="#faq">FAQ</a>
         <a href="#" onclick="openModal('modal-notice');return false;">Notice d'utilisation</a>
-        <a href="#contact">Demander un devis</a>
+        <a href="#tarifs" onclick="setTimeout(()=>simToggleOpen(document.getElementById('sim-open-btn')),400)">Demander un devis</a>
       </div>
       <div class="fcol">
         <h5>Légal</h5>
@@ -3235,7 +3235,7 @@ function initNoticeNav() {
       <div class="pack-modal-desc-title">Contenu du pack</div>
       <div class="pack-modal-desc" id="pm-desc"></div>
       <div class="pack-modal-cta">
-        <a href="#contact">
+        <a href="#tarifs" onclick="closePackModal();setTimeout(()=>simToggleOpen(document.getElementById('sim-open-btn')),400)">
           Demander un devis
           <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </a>
