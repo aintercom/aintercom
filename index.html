@@ -1115,7 +1115,7 @@ footer::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;back
             <div class="nav-drop-icon"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></div>
             <div><div class="nav-drop-title">Grille tarifaire</div><div class="nav-drop-sub">5 packs · Asso &amp; Pro</div></div>
           </a>
-          <a href="#tarifs" onclick="setTimeout(()=>simToggleOpen(document.getElementById('sim-open-btn')),400)">
+          <a href="#tarifs" onclick="setTimeout(simEnsureOpen,400)">
             <div class="nav-drop-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
             <div><div class="nav-drop-title">Simulateur tarifaire</div><div class="nav-drop-sub">Calculez votre prix en 30 sec</div></div>
           </a>
@@ -1124,7 +1124,7 @@ footer::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;back
       <a href="#contact">Contact</a>
     </div>
     <div class="nav-right">
-      <a href="#tarifs" class="btn-devis" onclick="setTimeout(()=>simToggleOpen(document.getElementById('sim-open-btn')),400)">Réserver un kit →</a>
+      <a href="#tarifs" class="btn-devis" onclick="setTimeout(simEnsureOpen,400)">Réserver un kit →</a>
       <div class="burger" onclick="toggleMenu()">
         <span></span><span></span><span></span>
       </div>
@@ -1140,7 +1140,7 @@ footer::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;back
   <a href="#zone" onclick="toggleMenu()">Zone d'intervention</a>
   <a href="#genese" onclick="toggleMenu()">Notre histoire</a>
   <a href="#faq" onclick="toggleMenu()">FAQ</a>
-  <a href="#tarifs" onclick="toggleMenu();setTimeout(()=>simToggleOpen(document.getElementById('sim-open-btn')),400)">Réserver un kit</a>
+  <a href="#tarifs" onclick="toggleMenu();setTimeout(simEnsureOpen,400)">Réserver un kit</a>
 </div>
 
 <!-- HERO -->
@@ -1170,7 +1170,7 @@ footer::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;back
       <a class="hero-pill" href="/seminaires-corporate/" data-i18n="pill.corpo">🏢 Corporate, séminaires &amp; conférences</a>
     </div>
     <div class="hero-ctas">
-      <a href="#tarifs" class="hero-cta-primary" onclick="setTimeout(()=>simToggleOpen(document.getElementById('sim-open-btn')),400)">
+      <a href="#tarifs" class="hero-cta-primary" onclick="setTimeout(simEnsureOpen,400)">
         <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.43 2 2 0 0 1 3.58 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.96a16 16 0 0 0 6.13 6.13l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
         <span data-i18n="hero.cta1">Obtenir un devis gratuit</span>
       </a>
@@ -1419,13 +1419,13 @@ footer::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;back
           </ul>
         </div>
         <button type="button" class="sim-open-btn" id="sim-open-btn" onclick="simToggleOpen(this)">
-          <svg viewBox="0 0 24 24" id="sim-open-icon" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s"><polyline points="6 9 12 15 18 9"/></svg>
-          <span id="sim-open-label">Ouvrir le simulateur</span>
+          <svg viewBox="0 0 24 24" id="sim-open-icon" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s;transform:rotate(180deg)"><polyline points="6 9 12 15 18 9"/></svg>
+          <span id="sim-open-label">Fermer le simulateur</span>
         </button>
       </div>
 
       <!-- SIMULATEUR MASQUÉ PAR DÉFAUT -->
-      <div class="sim-drawer" id="sim-drawer">
+      <div class="sim-drawer open" id="sim-drawer">
         <div class="sim-card">
           <div class="sim-body">
             <!-- COLONNE GAUCHE : CONTRÔLES -->
@@ -1536,6 +1536,15 @@ function simToggleOpen(btn) {
   label.textContent = isOpen ? 'Ouvrir le simulateur' : 'Fermer le simulateur';
   if (!isOpen) {
     setTimeout(() => drawer.scrollIntoView({behavior:'smooth', block:'nearest'}), 50);
+  }
+}
+// Ouvre le tiroir s'il est fermé, sans le refermer s'il est déjà ouvert (défaut depuis juillet 2026)
+function simEnsureOpen() {
+  const drawer = document.getElementById('sim-drawer');
+  if (drawer && !drawer.classList.contains('open')) {
+    simToggleOpen(document.getElementById('sim-open-btn'));
+  } else if (drawer) {
+    drawer.scrollIntoView({behavior:'smooth', block:'nearest'});
   }
 }
 
@@ -2260,6 +2269,10 @@ function simNotifyDevis(d) {
             <svg viewBox="0 0 24 24" width="18" height="18"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57C21.36 18.5 22.56 15.67 22.56 12.25z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
             <span>Google Avis</span>
           </a>
+          <a href="https://www.instagram.com/aintercom.fr" class="fsoc" title="Suivre AINTERCOM sur Instagram" aria-label="Instagram" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            <span>Instagram</span>
+          </a>
         </div>
       </div>
       <div class="fcol">
@@ -2277,7 +2290,7 @@ function simNotifyDevis(d) {
         <a href="#zone">Zone d'intervention</a>
         <a href="#faq">FAQ</a>
         <a href="#" onclick="openModal('modal-notice');return false;">Notice d'utilisation</a>
-        <a href="#tarifs" onclick="setTimeout(()=>simToggleOpen(document.getElementById('sim-open-btn')),400)">Demander un devis</a>
+        <a href="#tarifs" onclick="setTimeout(simEnsureOpen,400)">Demander un devis</a>
       </div>
       <div class="fcol">
         <h5>Légal</h5>
@@ -2321,7 +2334,7 @@ function simNotifyDevis(d) {
 </footer>
 
 <!-- STICKY MOBILE CTA -->
-<a href="#tarifs" class="sticky-cta" data-i18n="mob.cta" onclick="setTimeout(()=>simToggleOpen(document.getElementById('sim-open-btn')),400)">Demander un devis →</a>
+<a href="#tarifs" class="sticky-cta" data-i18n="mob.cta" onclick="setTimeout(simEnsureOpen,400)">Demander un devis →</a>
 
 <script>
 /* ── TRANSLATIONS ── */
@@ -3235,7 +3248,7 @@ function initNoticeNav() {
       <div class="pack-modal-desc-title">Contenu du pack</div>
       <div class="pack-modal-desc" id="pm-desc"></div>
       <div class="pack-modal-cta">
-        <a href="#tarifs" onclick="closePackModal();setTimeout(()=>simToggleOpen(document.getElementById('sim-open-btn')),400)">
+        <a href="#tarifs" onclick="closePackModal();setTimeout(simEnsureOpen,400)">
           Demander un devis
           <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </a>
