@@ -35,7 +35,7 @@ AINTERCOM est une entreprise basée à Meximieux (01800, Ain, France) spécialis
 - **Sans technicien imposé** : matériel pré-configuré (canaux, codes, batteries chargées), prêt en 5 minutes, fiche plastifiée + QR vidéo dans chaque valise.
 - **Paiement** : 30 % d'acompte à la signature, 70 % sous 30 jours après l'événement. Virement bancaire uniquement.
 - **Annulation** : gratuite >72 h avant l'événement, acompte retenu <72 h, 50 % le jour J. Panne matérielle de notre fait : remboursement intégral.
-- **Livraison** : retrait gratuit à Meximieux. Livraison sur site à 0,50 €/km A/R (barème fiscal 2026), installation incluse.
+- **Livraison** : retrait gratuit à Meximieux. Livraison sur site calculée au réel : 0,45 €/km, 4 trajets (livraison + reprise) depuis Meximieux, hors péages éventuels, installation incluse. Au-delà de 300 km, livraison sur devis.
 - **Casse** : remboursement au prix de remplacement réel sur facture (ex : 150 € par radio Motorola). Matériel certifié IP55 / MIL-STD 810.
 
 ## Pages

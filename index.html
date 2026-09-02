@@ -190,7 +190,7 @@
         "name":"La livraison, c'est cher ? Vous venez jusqu'où ?",
         "acceptedAnswer":{
           "@type":"Answer",
-          "text":"Le retrait à Meximieux est toujours gratuit. Pour la livraison sur site, les frais de déplacement sont calculés au réel : 0,50€/km A/R depuis Meximieux, tout compris (péage inclus). L'installation sur site est incluse. Pas de supplément."
+          "text":"Le retrait à Meximieux est toujours gratuit. Pour la livraison sur site, les frais de déplacement sont calculés au réel : 0,45 €/km depuis Meximieux, sur 4 trajets (livraison + reprise), hors péages éventuels confirmés au devis. L'installation sur site est incluse. Utilisez le simulateur pour l'estimation exacte selon votre adresse."
         }
       },
       {
@@ -206,7 +206,7 @@
         "name":"Où louer des talkies-walkies dans l'Ain, à Lyon ou à Bourg-en-Bresse ?",
         "acceptedAnswer":{
           "@type":"Answer",
-          "text":"AINTERCOM est basé à Meximieux (Ain, 01), à 35 km de Lyon et 20 km de Bourg-en-Bresse. Nous livrons sur site dans tout l'Ain et les départements voisins : Lyon, Villefranche-sur-Saône, Mâcon, Annecy, Chambéry, Ambérieu-en-Bugey, Lagnieu, Belley, Oyonnax, Nantua, Meximieux. Le retrait gratuit à Meximieux est l'option la plus simple pour les associations locales. Pour une livraison à Lyon ou au-delà, les frais de déplacement s'appliquent à 0,50€/km A/R."
+          "text":"AINTERCOM est basé à Meximieux (Ain, 01), à 35 km de Lyon et 20 km de Bourg-en-Bresse. Nous livrons sur site dans tout l'Ain et les départements voisins : Lyon, Villefranche-sur-Saône, Mâcon, Annecy, Chambéry, Ambérieu-en-Bugey, Lagnieu, Belley, Oyonnax, Nantua, Meximieux. Le retrait gratuit à Meximieux est l'option la plus simple pour les associations locales. Pour une livraison à Lyon ou au-delà, les frais de déplacement s'appliquent à 0,45 €/km (4 trajets : livraison + reprise), hors péages éventuels."
         }
       },
       {
@@ -777,6 +777,10 @@ nav{position:sticky;top:0;z-index:500;height:var(--nav-h);display:flex;align-ite
 .sim-seg-btn{flex:1;padding:9px;border:1.5px solid var(--border-md);border-radius:var(--r-sm);background:var(--white);cursor:pointer;font-family:'Sora',sans-serif;font-size:0.74rem;font-weight:600;color:var(--muted);text-align:center;transition:.15s}
 .sim-seg-btn:hover{border-color:var(--blue);color:var(--dark)}
 .sim-seg-btn.active{border:2px solid var(--blue);background:var(--blue);color:#fff}
+.sim-seg-row-3{flex-wrap:wrap}
+.sim-seg-row-3 .sim-seg-btn{flex:1 1 30%;min-width:88px;padding:8px 6px;font-size:0.68rem;line-height:1.2}
+.sim-dep-note{font-size:0.72rem;line-height:1.5;color:var(--muted);background:var(--bg);border-radius:var(--r-sm);padding:9px 12px;margin-top:2px}
+.sim-dep-note.warn{color:#92540b;background:#fff3cd}
 .sim-slider-block{margin-bottom:14px}
 .sim-slider-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
 .sim-sl-label{font-size:0.78rem;color:var(--mid)}
@@ -1469,17 +1473,21 @@ footer::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;back
               </div>
               <div class="sim-slider-block">
                 <div class="sim-slider-top">
-                  <span class="sim-sl-label">Lieu de livraison</span>
-                  <span class="sim-sl-val" id="sim-km-out">Retrait portail · gratuit</span>
+                  <span class="sim-sl-label">Déplacement</span>
+                  <span class="sim-sl-val" id="sim-km-out">Retrait au dépôt · gratuit</span>
                 </div>
-                <div class="addr-widget">
+                <div class="sim-seg-row sim-seg-row-3">
+                  <button type="button" class="sim-seg-btn" id="sim-mode-roundtrip" onclick="simSetMode('roundtrip')">Livraison + reprise</button>
+                  <button type="button" class="sim-seg-btn" id="sim-mode-single" onclick="simSetMode('single')">Livraison ou reprise seule</button>
+                  <button type="button" class="sim-seg-btn active" id="sim-mode-pickup" onclick="simSetMode('pickup')">Retrait au dépôt</button>
+                </div>
+                <div class="addr-widget" id="sim-addr-widget" style="display:none">
                   <div class="addr-input-wrap">
                     <input type="text" class="addr-input" id="sim-addr-input" placeholder="Adresse ou ville de livraison" autocomplete="off">
                     <div class="addr-loading" id="sim-addr-loading" style="display:none"><div class="addr-spinner"></div></div>
                   </div>
                   <div class="addr-suggestions" id="sim-addr-suggestions" style="display:none"></div>
                   <div class="addr-result" id="sim-addr-result" style="display:none"></div>
-                  <div class="addr-pickup">ou <button type="button" class="addr-pickup-btn" onclick="simSetPickup()">retrait au dépôt de Meximieux (gratuit)</button></div>
                 </div>
               </div>
             </div>
@@ -1498,10 +1506,11 @@ footer::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;back
               </div>
               <div class="sim-result-rows">
                 <div class="sim-result-row"><span class="sim-rl">Location matériel</span><span class="sim-rv" id="sim-d-loc">89 €</span></div>
-                <div class="sim-result-row"><span class="sim-rl">Déplacement livraison + reprise (0,50 €/km)</span><span class="sim-rv" id="sim-d-dep">Gratuit · retrait portail</span></div>
+                <div class="sim-result-row"><span class="sim-rl" id="sim-d-dep-label">Frais de déplacement</span><span class="sim-rv" id="sim-d-dep">Gratuit · retrait au dépôt</span></div>
                 <div class="sim-result-row sim-result-row-accent"><span class="sim-rl">Acompte 30% à la signature</span><span class="sim-rv" id="sim-d-acompte">24 €</span></div>
                 <div class="sim-result-row sim-result-row-accent"><span class="sim-rl">Solde 70% sous 30 jours</span><span class="sim-rv" id="sim-d-solde">55 €</span></div>
               </div>
+              <p class="sim-dep-note" id="sim-dep-note" style="display:none"></p>
               <button type="button" class="sim-devis-btn" id="sim-devis-btn" onclick="simDownloadDevis()">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 <span id="sim-devis-label">Télécharger ce devis (PDF)</span>
@@ -1524,6 +1533,62 @@ footer::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;back
    arrive aussitôt par mail). C'est la seule ligne à modifier.
    ════════════════════════════════════════════════════════════════ */
 window.AIC_W3F_KEY = '8b8d4cba-5582-4932-b216-bfd664638e65';
+
+/* ════════════════════════════════════════════════════════════════
+   CONFIGURATION UNIQUE DU CALCUL DE DÉPLACEMENT
+   Toutes les valeurs du simulateur de livraison sont ici, et
+   nulle part ailleurs. Pour changer le tarif ou les seuils :
+   une seule ligne à modifier dans ce bloc.
+   ════════════════════════════════════════════════════════════════ */
+const AIC_DELIVERY = {
+  // Point d'origine réel de toutes les livraisons et reprises
+  originAddress: '7 Rue Pierre Bernin, 01800 Meximieux, France',
+  // Coordonnées [lon, lat] de secours si le géocodage de l'origine échoue
+  // (affinées automatiquement au chargement via l'API Adresse)
+  originCoords: [5.190925, 45.903689],
+  // Tarif kilométrique unique de la prestation de déplacement (€ / km parcouru)
+  pricePerKm: 0.45,
+  // Nombre de trajets simples selon le mode retenu
+  trips: {
+    roundtrip: 4, // livraison + reprise par AINTERCOM : Meximieux→client→Meximieux ×2
+    single: 2,    // livraison seule OU reprise seule : Meximieux→client→Meximieux ×1
+    pickup: 0     // le client retire et rapporte le matériel à Meximieux
+  },
+  // Seuils exprimés en distance ROUTIÈRE ALLER SIMPLE (km) depuis Meximieux
+  autoMaxKm: 200,   // au-delà : calcul affiché mais assorti d'un avertissement
+  quoteOnlyKm: 300  // au-delà : pas de prix automatique, « Livraison sur devis »
+};
+
+/* Calcul central du déplacement — utilisé par les deux simulateurs ET le PDF.
+   Retourne toujours un objet cohérent, jamais un NaN ni un prix inventé.
+   status :
+     'pickup'    → retrait au dépôt, 0 €
+     'auto'      → prix calculé, distance dans la zone automatique
+     'auto-warn' → prix calculé mais longue distance (avertissement à afficher)
+     'quote'     → distance trop importante : « sur devis », pas de prix
+     'error'     → distance indisponible / incohérente : « sur devis » */
+function aicComputeDelivery(kmOneWay, mode) {
+  const C = AIC_DELIVERY;
+  if (mode === 'pickup') return { status: 'pickup', kmOneWay: 0, trips: 0, totalKm: 0, price: 0 };
+  const km = Number(kmOneWay);
+  if (!isFinite(km) || km <= 0) return { status: 'error', kmOneWay: 0, trips: 0, totalKm: 0, price: 0 };
+  if (km > C.quoteOnlyKm) return { status: 'quote', kmOneWay: Math.round(km), trips: 0, totalKm: 0, price: 0 };
+  const trips = C.trips[mode] || C.trips.roundtrip;
+  const totalKm = km * trips;
+  const price = Math.round(totalKm * C.pricePerKm);
+  return {
+    status: km > C.autoMaxKm ? 'auto-warn' : 'auto',
+    kmOneWay: Math.round(km),
+    trips: trips,
+    totalKm: Math.round(totalKm),
+    price: price
+  };
+}
+// Libellé lisible du nombre de trajets
+function aicTripsLabel(mode) {
+  if (mode === 'single') return 'aller-retour (2 trajets) depuis Meximieux';
+  return 'livraison + reprise · 2 A/R (4 trajets) depuis Meximieux';
+}
 
 /* ── SIMULATEUR · TOGGLE OPEN ── */
 function simToggleOpen(btn) {
@@ -1671,8 +1736,27 @@ function simPalierLabel(pack, seg, jours) {
   const label = jours <= 1 ? 'Journée' : jours === 2 ? '2 jours' : jours === 3 ? 'Week-end' : jours <= 7 ? 'Semaine' : 'Mensuel';
   return jours <= 1 ? label : label + ' · ' + pj + '€/j';
 }
-// État : km aller simple entre dépôt et lieu de livraison (simulateur Tarifs)
+// État du déplacement (simulateur Tarifs)
+//   simCurrentKm : 0 = aucune adresse · nombre > 0 = distance routière aller simple
+//                  null = adresse saisie mais non localisable → sur devis
+//   simDeliveryMode : 'roundtrip' (livraison + reprise) · 'single' (l'un ou l'autre) · 'pickup'
 let simCurrentKm = 0;
+let simDeliveryMode = 'pickup';
+
+function simSetMode(mode) {
+  simDeliveryMode = mode;
+  ['roundtrip','single','pickup'].forEach(m => {
+    document.getElementById('sim-mode-' + m).classList.toggle('active', m === mode);
+  });
+  const widget = document.getElementById('sim-addr-widget');
+  if (mode === 'pickup') {
+    if (widget) widget.style.display = 'none';
+    simSetPickup();
+  } else {
+    if (widget) widget.style.display = 'block';
+    simUpdate();
+  }
+}
 
 function simSetPickup() {
   simCurrentKm = 0;
@@ -1684,24 +1768,69 @@ function simSetPickup() {
   simUpdate();
 }
 
+// Résultat du calcul de déplacement pour l'état courant du simulateur Tarifs
+function simDeliveryResult() {
+  if (simDeliveryMode === 'pickup') return aicComputeDelivery(0, 'pickup');
+  if (simCurrentKm === 0) return { status: 'empty', kmOneWay: 0, trips: 0, totalKm: 0, price: 0 };
+  return aicComputeDelivery(simCurrentKm, simDeliveryMode);
+}
+
 function simUpdate() {
   const jours   = parseInt(document.getElementById('sim-duree').value);
-  const km      = simCurrentKm;
   const price   = simCalcPrice(simPack, simSeg, jours);
-  const dep     = km === 0 ? 0 : Math.round(km * 4 * 0.5);
+  const d       = simDeliveryResult();
+  const onDevis = (d.status === 'quote' || d.status === 'error');
+  const dep     = onDevis ? 0 : d.price;
   const total   = price + dep;
   const acompte = Math.round(total * 0.30);
   const solde   = total - acompte;
   const pj      = Math.round(price / jours);
+
   document.getElementById('sim-duree-out').textContent   = jours === 1 ? '1 jour' : jours + ' jours';
-  document.getElementById('sim-km-out').textContent      = km === 0 ? 'Retrait portail · gratuit' : (km * 4) + ' km · 2 A/R (livraison + reprise)';
   document.getElementById('sim-total-price').textContent = total + ' €';
   document.getElementById('sim-palier').textContent      = simPalierLabel(simPack, simSeg, jours);
   document.getElementById('sim-pj-display').textContent  = pj + ' €';
   document.getElementById('sim-d-loc').textContent       = price + ' €';
-  document.getElementById('sim-d-dep').textContent       = km === 0 ? 'Gratuit · retrait portail' : dep + ' €';
   document.getElementById('sim-d-acompte').textContent   = acompte + ' €';
   document.getElementById('sim-d-solde').textContent     = solde + ' €';
+
+  const depLabel = document.getElementById('sim-d-dep-label');
+  const depVal   = document.getElementById('sim-d-dep');
+  const kmOut    = document.getElementById('sim-km-out');
+  const note     = document.getElementById('sim-dep-note');
+  note.style.display = 'none';
+  note.classList.remove('warn');
+  depLabel.textContent = 'Frais de déplacement';
+
+  if (d.status === 'pickup') {
+    depVal.textContent = 'Gratuit · retrait au dépôt';
+    kmOut.textContent  = 'Retrait au dépôt · gratuit';
+  } else if (d.status === 'empty') {
+    depVal.textContent = 'à calculer';
+    kmOut.textContent  = 'Saisissez l\'adresse';
+  } else if (d.status === 'error') {
+    depVal.textContent = 'Sur devis';
+    kmOut.textContent  = 'Adresse non localisée';
+    note.textContent   = 'Adresse non localisée automatiquement. Nous confirmons les frais de déplacement sur le devis officiel.';
+    note.style.display = 'block';
+  } else if (d.status === 'quote') {
+    depVal.textContent = 'Sur devis';
+    kmOut.textContent  = d.kmOneWay + ' km aller · hors calcul automatique';
+    note.textContent   = 'Au-delà de ' + AIC_DELIVERY.quoteOnlyKm + ' km, la livraison est établie sur devis. Sur cette distance, une solution avec un prestataire local est souvent plus économique — dites-nous votre besoin.';
+    note.style.display = 'block';
+  } else {
+    depLabel.textContent = 'Frais de déplacement · ' + AIC_DELIVERY.pricePerKm.toString().replace('.', ',') + ' €/km';
+    depVal.textContent = d.price + ' €';
+    kmOut.textContent  = d.totalKm + ' km · ' + (d.trips === 2 ? '1 A/R (2 trajets)' : '2 A/R (4 trajets)');
+    if (d.status === 'auto-warn') {
+      note.textContent   = 'Longue distance (' + d.kmOneWay + ' km aller). Le calcul reste automatique mais un prestataire local peut être plus économique pour vous.';
+      note.classList.add('warn');
+      note.style.display = 'block';
+    } else {
+      note.textContent   = d.totalKm + ' km × ' + AIC_DELIVERY.pricePerKm.toString().replace('.', ',') + ' €/km · ' + aicTripsLabel(simDeliveryMode) + '. Hors péages éventuels, confirmés sur le devis officiel.';
+      note.style.display = 'block';
+    }
+  }
 }
 simUpdateDetail();
 simUpdate();
@@ -1754,9 +1883,10 @@ function simBuildDevisPdf(logo) {
   const W = 210, M = 20;
 
   const jours = parseInt(document.getElementById('sim-duree').value);
-  const km = simCurrentKm;
   const price = simCalcPrice(simPack, simSeg, jours);
-  const dep = km === 0 ? 0 : Math.round(km * 4 * 0.5);
+  const d = simDeliveryResult();
+  const depOnDevis = (d.status === 'quote' || d.status === 'error');
+  const dep = depOnDevis ? 0 : d.price;
   const total = price + dep;
   const acompte = Math.round(total * 0.30);
   const solde = total - acompte;
@@ -1819,7 +1949,13 @@ function simBuildDevisPdf(logo) {
   doc.setTextColor(20,20,30); doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
   doc.text('Objet : Location matériel · ' + pkd.name, M, 110);
   doc.text('Durée : ' + dureeLbl, M, 116);
-  let lieuLine = km === 0 ? 'Retrait à Meximieux (gratuit)' : ('Livraison' + (simDestLabel ? ' · ' + simDestLabel : '') + ' · ' + (km*4) + ' km · 2 A/R (livraison + reprise)');
+  const kmPerKmTxt = AIC_DELIVERY.pricePerKm.toString().replace('.', ',') + ' €/km';
+  const modeTripTxt = d.trips === 2 ? 'aller-retour (2 trajets)' : 'livraison + reprise · 2 A/R (4 trajets)';
+  let lieuLine;
+  if (d.status === 'pickup') lieuLine = 'Retrait au dépôt de Meximieux (gratuit)';
+  else if (d.status === 'empty') lieuLine = 'Livraison sur site (adresse à préciser)';
+  else if (depOnDevis) lieuLine = 'Livraison' + (simDestLabel ? ' · ' + simDestLabel : '') + ' · frais de déplacement sur devis';
+  else lieuLine = 'Livraison' + (simDestLabel ? ' · ' + simDestLabel : '') + ' · ' + d.totalKm + ' km (' + modeTripTxt + ')';
   doc.text('Lieu : ' + lieuLine, M, 122);
 
   // === TABLEAU PRIX ===
@@ -1827,7 +1963,9 @@ function simBuildDevisPdf(logo) {
   const desc = pkd.name + ' · ' + segLabel + '\nDétail du matériel fourni :\n' + pkd.items.map(i => '· ' + i).join('\n');
   rows.push([desc, '1 unité', fmt(price), '0 %', fmt(price)]);
   if (dep > 0) {
-    rows.push(['Frais de déplacement · livraison + reprise (2 A/R)\n' + (km*4) + ' km × 0,50 €/km depuis Meximieux', '1 unité', fmt(dep), '0 %', fmt(dep)]);
+    rows.push(['Frais de déplacement · ' + modeTripTxt + '\n' + d.totalKm + ' km × ' + kmPerKmTxt + ' depuis Meximieux (hors péages éventuels)', '1 unité', fmt(dep), '0 %', fmt(dep)]);
+  } else if (depOnDevis) {
+    rows.push(['Frais de déplacement\nLongue distance : établis sur devis officiel', '1 unité', 'Sur devis', '0 %', 'Sur devis']);
   }
   doc.autoTable({
     startY: 132,
@@ -1858,10 +1996,15 @@ function simBuildDevisPdf(logo) {
     doc.text(val, valueX, y, { align: 'right' });
     y += opts.big ? 8 : 6;
   };
-  drawRow('Total HT', fmt(total), { bold: true });
+  drawRow(depOnDevis ? 'Total HT (hors déplacement)' : 'Total HT', fmt(total), { bold: true });
   drawRow('Montant total de la TVA', '0,00 €');
-  drawRow('Total TTC', fmt(total), { bold: true, big: true, bg: true });
+  drawRow(depOnDevis ? 'Total TTC (hors déplacement)' : 'Total TTC', fmt(total), { bold: true, big: true, bg: true });
   y += 4;
+  if (depOnDevis) {
+    doc.setFont('helvetica', 'italic'); doc.setFontSize(8); doc.setTextColor(146, 84, 11);
+    doc.text('Frais de déplacement non inclus : longue distance, établis sur devis officiel.', valueX, y, { align: 'right' });
+    y += 6;
+  }
 
   // === CONDITIONS ===
   doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(20,20,30);
@@ -2038,7 +2181,7 @@ function simNotifyDevis(d) {
           <div class="zone-item"><div class="zdot zdot-p"></div><div><h3>Zone principale · ~30 km autour de Meximieux</h3><p>Livraison sur site possible. Meximieux, Ambérieu-en-Bugey, Trévoux, Miribel, Bourg-en-Bresse, Montluel, Pont-de-Chéruy et leurs environs.</p></div></div>
         </div>
         <div class="zone-info-block" id="z2">
-          <div class="zone-item"><div class="zdot zdot-s"></div><div><h3>Zone étendue · jusqu'à ~60 km</h3><p>Isère Nord, Rhône Est, Savoie. Livraison selon disponibilité. Frais de déplacement calculés sur devis (0,50€/km A/R depuis Meximieux).</p></div></div>
+          <div class="zone-item"><div class="zdot zdot-s"></div><div><h3>Zone étendue · jusqu'à ~60 km</h3><p>Isère Nord, Rhône Est, Savoie. Livraison selon disponibilité. Frais de déplacement calculés au réel : 0,45 €/km, 4 trajets (livraison + reprise) depuis Meximieux, hors péages éventuels.</p></div></div>
         </div>
         <div class="zone-info-block" id="z3">
           <div class="zone-item"><div class="zdot zdot-p"></div><div><h3>Retrait à Meximieux (01800)</h3><p>Gratuit, sur rendez-vous, 7j/7. On s'adapte à votre planning, pas de créneau imposé.</p></div></div>
@@ -2053,20 +2196,24 @@ function simNotifyDevis(d) {
                 <span style="font-size:0.82rem;color:var(--mid)">Adresse de votre événement</span>
                 <span class="zone-sim-val" id="zone-km-out" style="font-family:'Sora',sans-serif;font-size:0.82rem;font-weight:700;color:var(--dark)">Non renseignée</span>
               </div>
-              <div class="addr-widget">
+              <div class="sim-seg-row sim-seg-row-3" style="margin-bottom:10px">
+                <button type="button" class="sim-seg-btn" id="zone-mode-roundtrip" onclick="zoneSetMode('roundtrip')">Livraison + reprise</button>
+                <button type="button" class="sim-seg-btn" id="zone-mode-single" onclick="zoneSetMode('single')">Livraison ou reprise seule</button>
+                <button type="button" class="sim-seg-btn active" id="zone-mode-pickup" onclick="zoneSetMode('pickup')">Retrait au dépôt</button>
+              </div>
+              <div class="addr-widget" id="zone-addr-widget" style="display:none">
                 <div class="addr-input-wrap">
                   <input type="text" class="addr-input" id="zone-addr-input" placeholder="Adresse ou ville de l'événement" autocomplete="off">
                   <div class="addr-loading" id="zone-addr-loading" style="display:none"><div class="addr-spinner"></div></div>
                 </div>
                 <div class="addr-suggestions" id="zone-addr-suggestions" style="display:none"></div>
                 <div class="addr-result" id="zone-addr-result" style="display:none"></div>
-                <div class="addr-pickup">ou <button type="button" class="addr-pickup-btn" onclick="zoneSetPickup()">retrait au dépôt de Meximieux (gratuit)</button></div>
               </div>
             </div>
           </div>
           <div class="zone-sim-result" id="zone-sim-result">
-            <div class="zone-sim-row-r"><span>Déplacement A/R</span><span id="zone-dep-val" style="font-family:'Sora',sans-serif;font-weight:700;color:var(--blue)">Gratuit · retrait portail</span></div>
-            <div class="zone-sim-row-r" style="border-top:1px solid var(--border);margin-top:8px;padding-top:8px;font-size:0.72rem;color:var(--muted)">Installation sur site incluse · 0,50€/km A/R</div>
+            <div class="zone-sim-row-r"><span>Frais de déplacement</span><span id="zone-dep-val" style="font-family:'Sora',sans-serif;font-weight:700;color:var(--blue)">Gratuit · retrait au dépôt</span></div>
+            <div class="zone-sim-row-r" id="zone-dep-note" style="border-top:1px solid var(--border);margin-top:8px;padding-top:8px;font-size:0.72rem;color:var(--muted);line-height:1.5">Installation sur site incluse · 0,45 €/km · 4 trajets (livraison + reprise), hors péages éventuels</div>
           </div>
         </div>
 
@@ -2143,7 +2290,7 @@ function simNotifyDevis(d) {
         </div>
         <div class="fqi">
           <div class="fqi-q" onclick="toggleFaq(this)"><span>La livraison, c'est cher ? Vous venez jusqu'où ?</span><div class="fqi-tog"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div></div>
-          <div class="fqi-a"><div class="fqi-a-inner">Le retrait à Meximieux est toujours gratuit. Pour la livraison sur site, les frais de déplacement sont calculés au réel : 0,50€/km A/R depuis Meximieux, tout compris (péage inclus). L'installation sur site est incluse. Pas de supplément. Utilisez le simulateur dans la section Zone pour estimer le coût exact selon votre adresse.</div></div>
+          <div class="fqi-a"><div class="fqi-a-inner">Le retrait à Meximieux est toujours gratuit. Pour la livraison sur site, les frais de déplacement sont calculés au réel : 0,45 €/km depuis Meximieux, sur 4 trajets (livraison + reprise), hors péages éventuels confirmés au devis. L'installation sur site est incluse. Utilisez le simulateur dans la section Zone pour estimer le coût exact selon votre adresse. Au-delà de 300 km, la livraison passe sur devis.</div></div>
         </div>
         <div class="fqi">
           <div class="fqi-q" onclick="toggleFaq(this)"><span>Est-ce qu'il faut des autorisations pour utiliser les radios ?</span><div class="fqi-tog"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div></div>
@@ -2151,7 +2298,7 @@ function simNotifyDevis(d) {
         </div>
         <div class="fqi">
           <div class="fqi-q" onclick="toggleFaq(this)"><span>Où louer des talkies-walkies dans l'Ain, à Lyon ou à Bourg-en-Bresse ?</span><div class="fqi-tog"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div></div>
-          <div class="fqi-a"><div class="fqi-a-inner">AINTERCOM est basé à Meximieux (Ain, 01), à 35 km de Lyon et 20 km de Bourg-en-Bresse. Nous livrons sur site dans tout l'Ain et les départements voisins : Lyon, Villefranche-sur-Saône, Mâcon, Annecy, Chambéry, Ambérieu-en-Bugey, Lagnieu, Belley, Oyonnax, Nantua. Le retrait gratuit à Meximieux reste l'option la plus simple pour les associations locales. Pour une livraison hors Ain, les frais de déplacement s'appliquent à 0,50€/km A/R.</div></div>
+          <div class="fqi-a"><div class="fqi-a-inner">AINTERCOM est basé à Meximieux (Ain, 01), à 35 km de Lyon et 20 km de Bourg-en-Bresse. Nous livrons sur site dans tout l'Ain et les départements voisins : Lyon, Villefranche-sur-Saône, Mâcon, Annecy, Chambéry, Ambérieu-en-Bugey, Lagnieu, Belley, Oyonnax, Nantua. Le retrait gratuit à Meximieux reste l'option la plus simple pour les associations locales. Pour une livraison hors Ain, les frais de déplacement s'appliquent à 0,45 €/km (4 trajets : livraison + reprise), hors péages éventuels.</div></div>
         </div>
         <div class="fqi">
           <div class="fqi-q" onclick="toggleFaq(this)"><span>Quelle différence entre un talkie-walkie et un intercom sans fil ?</span><div class="fqi-tog"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div></div>
@@ -2243,7 +2390,7 @@ function simNotifyDevis(d) {
         <div class="hcard">
           <h4>Retrait &amp; livraison</h4>
           <div class="hr"><span>Retrait à Meximieux</span><span>Gratuit · Sur RDV</span></div>
-          <div class="hr"><span>Livraison sur site</span><span>0,50€/km A/R</span></div>
+          <div class="hr"><span>Livraison sur site</span><span>0,45 €/km · 4 trajets</span></div>
           <div class="hr"><span>Installation incluse</span><span>Sans supplément</span></div>
           <div class="stripe-note">Acompte 30% à la signature · Solde 70% sous 30j · Morgan joignable pendant tout votre événement.</div>
         </div>
@@ -2363,7 +2510,7 @@ const i18n = {
     'q5':'Les prix sont-ils TTC ?','a5':'Oui. AINTERCOM est opéré par MG Entertainment, association loi 1901 non assujettie à la TVA. TVA 0% : le prix affiché est le prix final.',
     'q6':'Quelle est la politique d\'annulation ?','a6':'Plus de 72h avant : annulation gratuite, acompte restitué sous 15j. Moins de 72h : retenue de l\'acompte (30%). Jour J avec matériel préparé : facturation de 50% du total. Panne matérielle de notre côté : annulation sans frais, restitution intégrale.',
     'cta.tag':'Demande de devis','cta.title':'Vérifier une disponibilité.','cta.sub':'Réponse et devis complet sous 24h. Zéro engagement à ce stade.','f.nom':'Nom','f.prenom':'Prénom','f.struct':'Structure / Association','f.email':'Email de contact','f.tel':'Téléphone','f.pack':'Pack souhaité','f.packdef':'Sélectionner...','f.p1':'Demi-Flotte · 6 radios','f.p2':'Pack Essentiel · 12 radios','f.p3':'Pack Scène · 6 intercoms Full-Duplex','f.p4':'Pack Régie · 6 radios + 6 intercoms','f.p5':'Pack Complet · Radios + Intercoms + Mégaphone','f.p6':'Je ne sais pas encore','f.addr':'Adresse postale de votre structure','f.event':'Votre événement','f.submit':'Envoyer ma demande de devis',
-    'cc.title':'Informations pratiques','cc.pickup':'Point de retrait','cc.phone':'Téléphone','cc.reply':'Réponse garantie','cc.replyval':'Sous 24h ouvrées','hc.title':'Retrait & livraison','hc.flex1':'Retrait à Meximieux','hc.flex2':'Livraison sur site','hc.flex2val':'+30 / +60€','hc.flex3':'7j/7 selon dispo','hc.rdv':'Sur RDV','hc.stripe':'Acompte 30% à la signature · Solde 70% sous 30j après l\'événement · Morgan joignable pendant tout l\'événement.',
+    'cc.title':'Informations pratiques','cc.pickup':'Point de retrait','cc.phone':'Téléphone','cc.reply':'Réponse garantie','cc.replyval':'Sous 24h ouvrées','hc.title':'Retrait & livraison','hc.flex1':'Retrait à Meximieux','hc.flex2':'Livraison sur site','hc.flex2val':'0,45 €/km · 4 trajets','hc.flex3':'7j/7 selon dispo','hc.rdv':'Sur RDV','hc.stripe':'Acompte 30% à la signature · Solde 70% sous 30j après l\'événement · Morgan joignable pendant tout l\'événement.',
     'ft.tagline':'Communication événementielle professionnelle, clé en main. Pour toutes les structures. Un service MG Entertainment.','ft.rights':'Tous droits réservés','fc.solutions':'Solutions','fc.radio':'Radios terrain','fc.intercom':'Intercom régie','fc.sono':'Mégaphone portable','fc.prices':'Grille tarifaire','fc.sim':'Simulateur de tarif','fc.info':'Informations','fc.story':'Notre histoire','fc.process':'Comment ça marche','fc.zone':'Zone d\'intervention','fc.lexique':'Lexique professionnel','fc.legal':'Mentions légales','fc.asso':'Association loi 1901',
     'mob.cta':'Demander un devis →'
   }
@@ -2447,8 +2594,24 @@ function zoneTab(btn, id, type) {
 }
 
 /* ── ZONE SIM LIVRAISON ── */
-// État : km aller simple (simulateur Zone)
+// zoneCurrentKm : 0 = aucune adresse · nombre = distance aller simple · null = sur devis
 let zoneCurrentKm = 0;
+let zoneDeliveryMode = 'pickup';
+
+function zoneSetMode(mode) {
+  zoneDeliveryMode = mode;
+  ['roundtrip','single','pickup'].forEach(m => {
+    document.getElementById('zone-mode-' + m).classList.toggle('active', m === mode);
+  });
+  const widget = document.getElementById('zone-addr-widget');
+  if (mode === 'pickup') {
+    if (widget) widget.style.display = 'none';
+    zoneSetPickup();
+  } else {
+    if (widget) widget.style.display = 'block';
+    zoneSimUpdate();
+  }
+}
 
 function zoneSetPickup() {
   zoneCurrentKm = 0;
@@ -2460,27 +2623,51 @@ function zoneSetPickup() {
 }
 
 function zoneSimUpdate() {
-  const km = zoneCurrentKm;
-  const dep = km === 0 ? 0 : Math.round(km * 4 * 0.5);
-  document.getElementById('zone-km-out').textContent = km === 0 ? 'Non renseignée' : (km * 4) + ' km · 2 A/R (livraison + reprise)';
-  document.getElementById('zone-dep-val').textContent = km === 0 ? 'Gratuit · retrait portail' : dep + ' €';
+  const kmOut = document.getElementById('zone-km-out');
+  const depVal = document.getElementById('zone-dep-val');
+  const note = document.getElementById('zone-dep-note');
+  const perKm = AIC_DELIVERY.pricePerKm.toString().replace('.', ',');
+  let d;
+  if (zoneDeliveryMode === 'pickup') d = aicComputeDelivery(0, 'pickup');
+  else if (zoneCurrentKm === 0) d = { status: 'empty' };
+  else d = aicComputeDelivery(zoneCurrentKm, zoneDeliveryMode);
+
+  if (d.status === 'pickup') {
+    kmOut.textContent = 'Retrait au dépôt · gratuit';
+    depVal.textContent = 'Gratuit · retrait au dépôt';
+    note.textContent = 'Retrait à Meximieux, gratuit, 7j/7 sur rendez-vous.';
+  } else if (d.status === 'empty') {
+    kmOut.textContent = 'Non renseignée';
+    depVal.textContent = 'à calculer';
+    note.textContent = 'Saisissez l\'adresse de votre événement. Calcul : ' + perKm + ' €/km · ' + (zoneDeliveryMode === 'single' ? '2 trajets' : '4 trajets (livraison + reprise)') + ', hors péages éventuels.';
+  } else if (d.status === 'error') {
+    kmOut.textContent = 'Adresse non localisée';
+    depVal.textContent = 'Sur devis';
+    note.textContent = 'Adresse non localisée automatiquement. Nous confirmons les frais sur le devis.';
+  } else if (d.status === 'quote') {
+    kmOut.textContent = d.kmOneWay + ' km aller · hors calcul auto';
+    depVal.textContent = 'Sur devis';
+    note.textContent = 'Au-delà de ' + AIC_DELIVERY.quoteOnlyKm + ' km, la livraison est sur devis. Sur cette distance, un prestataire local est souvent plus économique.';
+  } else {
+    kmOut.textContent = d.totalKm + ' km · ' + (d.trips === 2 ? '2 trajets' : '4 trajets (livraison + reprise)');
+    depVal.textContent = d.price + ' €';
+    note.textContent = d.totalKm + ' km × ' + perKm + ' €/km, hors péages éventuels' + (d.status === 'auto-warn' ? ' · longue distance, un prestataire local peut être plus économique' : '') + '.';
+  }
 }
+zoneSimUpdate();
 
 /* ── ADDRESS AUTOCOMPLETE + ROUTE DISTANCE ── */
-// Adresse de départ (dépôt AINTERCOM)
-const AIC_DEPART_ADDRESS = '7 Rue Pierre Bernin, 01800 Meximieux';
-// Coordonnées de secours si l'API de géocodage échoue (7 rue Pierre Bernin, Meximieux)
-let AIC_DEPART_COORDS = [5.1946, 45.9066]; // [lon, lat] approximatif, sera affiné au chargement
-
-// Géocode l'adresse de départ une fois au chargement pour être précis
+// L'adresse de départ, le tarif et les seuils vivent tous dans AIC_DELIVERY
+// (bloc CONFIGURATION UNIQUE plus haut). On affine juste ici les coordonnées
+// de l'origine au chargement pour un calcul de distance précis.
 (async function initDepartCoords() {
   try {
-    const res = await fetch('https://api-adresse.data.gouv.fr/search/?q=' + encodeURIComponent(AIC_DEPART_ADDRESS) + '&limit=1');
+    const res = await fetch('https://api-adresse.data.gouv.fr/search/?q=' + encodeURIComponent(AIC_DELIVERY.originAddress) + '&limit=1');
     const data = await res.json();
-    if (data.features && data.features.length > 0) {
-      AIC_DEPART_COORDS = data.features[0].geometry.coordinates;
+    if (data.features && data.features.length > 0 && data.features[0].geometry) {
+      AIC_DELIVERY.originCoords = data.features[0].geometry.coordinates;
     }
-  } catch(e) { /* on garde les coords de secours */ }
+  } catch(e) { /* on garde les coordonnées de secours d'AIC_DELIVERY */ }
 })();
 
 // Recherche d'adresses via l'API officielle française (gratuite, sans clé)
@@ -2489,7 +2676,7 @@ let AIC_DEPART_COORDS = [5.1946, 45.9066]; // [lon, lat] approximatif, sera affi
 async function aicGeocode(query) {
   if (!query || query.length < 3) return [];
   try {
-    const lat = AIC_DEPART_COORDS[1], lon = AIC_DEPART_COORDS[0];
+    const lat = AIC_DELIVERY.originCoords[1], lon = AIC_DELIVERY.originCoords[0];
     const res = await fetch('https://api-adresse.data.gouv.fr/search/?q=' + encodeURIComponent(query) + '&limit=5&lat=' + lat + '&lon=' + lon);
     const data = await res.json();
     return data.features || [];
@@ -2498,20 +2685,23 @@ async function aicGeocode(query) {
   }
 }
 
-// Calcule la distance routière (aller simple) entre deux points GPS via OSRM public
-// Retient l'itinéraire le plus COURT en km parmi les alternatives (pas forcément le plus rapide),
-// pour facturer le trajet le plus économique plutôt que l'autoroute par défaut.
-async function aicRouteDistanceKm(coordsA, coordsB) {
+// Calcule la distance routière RÉELLE (aller simple) entre deux points GPS via OSRM public.
+// Retient l'itinéraire le plus COURT en km parmi les alternatives (pas forcément le plus
+// rapide), pour facturer le trajet le plus économique plutôt que l'autoroute par défaut.
+// Retourne { km, minutes } ou null si la donnée est indisponible / incohérente.
+async function aicRouteDistance(coordsA, coordsB) {
   if (!coordsA || !coordsB) return null;
   try {
     const url = 'https://router.project-osrm.org/route/v1/driving/' + coordsA[0] + ',' + coordsA[1] + ';' + coordsB[0] + ',' + coordsB[1] + '?overview=false&alternatives=true';
     const res = await fetch(url);
+    if (!res.ok) return null;
     const data = await res.json();
-    if (data.routes && data.routes.length > 0) {
-      const shortest = Math.min(...data.routes.map(r => r.distance));
-      return Math.round(shortest / 1000);
-    }
-    return null;
+    if (!data.routes || data.routes.length === 0) return null;
+    const shortest = data.routes.reduce((a, b) => (b.distance < a.distance ? b : a));
+    const km = shortest.distance / 1000;
+    // Garde-fous : jamais un prix construit sur une distance aberrante
+    if (!isFinite(km) || km <= 0 || km > 4000) return null;
+    return { km: km, minutes: Math.round((shortest.duration || 0) / 60) };
   } catch(e) {
     return null;
   }
@@ -2566,28 +2756,31 @@ function aicSetupAddressWidget(inputId, suggId, loadId, resultId, onDistanceChan
           sugg.innerHTML = '';
           sugg.style.display = 'none';
           load.style.display = 'block';
-          // Calcul de la distance routière
-          const km = await aicRouteDistanceKm(AIC_DEPART_COORDS, coords);
+          // Calcul de la distance routière réelle depuis Meximieux
+          const route = await aicRouteDistance(AIC_DELIVERY.originCoords, coords);
           load.style.display = 'none';
-          if (km === null) {
-            result.innerHTML = '<span class="addr-check">⚠️</span><span class="addr-result-text">Impossible de calculer la distance. Nous vous la confirmerons lors du devis.</span><button type="button" class="addr-clear" title="Effacer">×</button>';
-            result.style.display = 'flex';
-            result.querySelector('.addr-clear').addEventListener('click', () => {
+          const bindClear = () => {
+            const btn = result.querySelector('.addr-clear');
+            if (btn) btn.addEventListener('click', () => {
               input.value = '';
               result.style.display = 'none';
-              onDistanceChange(0, '');
+              onDistanceChange(null, '');
             });
+          };
+          if (route === null) {
+            result.innerHTML = '<span class="addr-check">⚠️</span><span class="addr-result-text">Distance non calculable automatiquement pour cette adresse. <strong>Livraison sur devis</strong> — nous la confirmons rapidement.</span><button type="button" class="addr-clear" title="Effacer">×</button>';
+            result.style.display = 'flex';
+            bindClear();
+            onDistanceChange(null, label);
             return;
           }
-          const kmTotal = km * 4;
-          result.innerHTML = '<span class="addr-check">✓</span><span class="addr-result-text"><strong>' + label + '</strong><br>Distance totale : <strong>' + kmTotal + ' km</strong> (' + km + ' km × 2 trajets aller-retour · livraison + reprise)</span><button type="button" class="addr-clear" title="Effacer">×</button>';
+          const km = Math.round(route.km);
+          const hrs = Math.floor(route.minutes / 60), mins = route.minutes % 60;
+          const dureeTxt = hrs > 0 ? (hrs + ' h ' + (mins < 10 ? '0' : '') + mins) : (mins + ' min');
+          result.innerHTML = '<span class="addr-check">✓</span><span class="addr-result-text"><strong>' + label + '</strong><br>' + km + ' km par la route depuis Meximieux · ~' + dureeTxt + ' de trajet</span><button type="button" class="addr-clear" title="Effacer">×</button>';
           result.style.display = 'flex';
-          result.querySelector('.addr-clear').addEventListener('click', () => {
-            input.value = '';
-            result.style.display = 'none';
-            onDistanceChange(0, '');
-          });
-          onDistanceChange(km, label);
+          bindClear();
+          onDistanceChange(route.km, label);
         });
       });
     }, 300);
@@ -2602,21 +2795,18 @@ function aicSetupAddressWidget(inputId, suggId, loadId, resultId, onDistanceChan
 }
 
 // Initialisation des deux widgets d'adresse (Tarifs + Zone)
+// km : distance routière aller simple (nombre), null si adresse non localisée / sur devis
 document.addEventListener('DOMContentLoaded', function() {
   // Simulateur Tarifs
   aicSetupAddressWidget('sim-addr-input', 'sim-addr-suggestions', 'sim-addr-loading', 'sim-addr-result', function(km, label) {
-    if (typeof simCurrentKm !== 'undefined') {
-      simCurrentKm = km;
-      if (typeof simDestLabel !== 'undefined') simDestLabel = label || '';
-      if (typeof simUpdate === 'function') simUpdate();
-    }
+    simCurrentKm = (typeof km === 'number' && isFinite(km)) ? km : null;
+    if (typeof simDestLabel !== 'undefined') simDestLabel = label || '';
+    if (typeof simUpdate === 'function') simUpdate();
   });
   // Simulateur Zone
   aicSetupAddressWidget('zone-addr-input', 'zone-addr-suggestions', 'zone-addr-loading', 'zone-addr-result', function(km, label) {
-    if (typeof zoneCurrentKm !== 'undefined') {
-      zoneCurrentKm = km;
-      if (typeof zoneSimUpdate === 'function') zoneSimUpdate();
-    }
+    zoneCurrentKm = (typeof km === 'number' && isFinite(km)) ? km : null;
+    if (typeof zoneSimUpdate === 'function') zoneSimUpdate();
   });
 });
 
@@ -3048,7 +3238,7 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
 
       <div class="modal-art">
         <h2>Art. 4 · Tarifs &amp; Paiement</h2>
-        <p>TVA non applicable (Art. 293 B du CGI). Frais de déplacement : <strong>0,50 €/km A/R</strong> depuis Meximieux (01800).</p>
+        <p>TVA non applicable (Art. 293 B du CGI). Frais de déplacement : <strong>0,45 €/km</strong> depuis Meximieux (01800), sur 4 trajets (livraison + reprise), hors péages éventuels. Au-delà de 300 km, livraison sur devis.</p>
         <div class="modal-tbl-wrap">
           <table>
             <thead><tr><th>Versement</th><th>Montant</th><th>Échéance</th><th>Mode</th></tr></thead>
