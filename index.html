@@ -838,6 +838,8 @@ nav{position:sticky;top:0;z-index:500;height:var(--nav-h);display:flex;align-ite
 .addr-suggestion{padding:10px 14px;font-size:0.85rem;color:var(--dark);cursor:pointer;border-bottom:1px solid var(--border);transition:background .1s}
 .addr-suggestion:last-child{border-bottom:none}
 .addr-suggestion:hover{background:var(--bg)}
+.addr-suggestion-meta{display:block;font-size:0.72rem;color:var(--muted);margin-top:2px}
+.addr-approx{display:block;margin-top:4px;font-size:0.76rem;color:var(--muted)}
 .addr-no-result{padding:12px 14px;font-size:0.82rem;color:var(--muted);font-style:italic}
 .addr-result{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;background:rgba(26,111,255,0.06);border:1px solid rgba(26,111,255,0.15);border-radius:var(--r-sm);font-size:0.82rem;color:var(--dark)}
 .addr-check{color:var(--blue);font-weight:700;flex-shrink:0}
@@ -1570,17 +1572,20 @@ const AIC_DELIVERY = {
 function aicComputeDelivery(kmOneWay, mode) {
   const C = AIC_DELIVERY;
   if (mode === 'pickup') return { status: 'pickup', kmOneWay: 0, trips: 0, totalKm: 0, price: 0 };
-  const km = Number(kmOneWay);
-  if (!isFinite(km) || km <= 0) return { status: 'error', kmOneWay: 0, trips: 0, totalKm: 0, price: 0 };
+  const km = typeof kmOneWay === 'number' ? kmOneWay : NaN;
+  if (!isFinite(km) || km < 0) return { status: 'error', kmOneWay: 0, trips: 0, totalKm: 0, price: 0 };
   if (km > C.quoteOnlyKm) return { status: 'quote', kmOneWay: Math.round(km), trips: 0, totalKm: 0, price: 0 };
   const trips = C.trips[mode] || C.trips.roundtrip;
-  const totalKm = km * trips;
+  // On arrondit la distance aller au km entier AVANT de multiplier : le total affiché
+  // (« 41 km ») et le prix restent cohérents, et le barème colle exactement.
+  const kmR = Math.round(km);
+  const totalKm = kmR * trips;
   const price = Math.round(totalKm * C.pricePerKm);
   return {
     status: km > C.autoMaxKm ? 'auto-warn' : 'auto',
-    kmOneWay: Math.round(km),
+    kmOneWay: kmR,
     trips: trips,
-    totalKm: Math.round(totalKm),
+    totalKm: totalKm,
     price: price
   };
 }
@@ -1737,11 +1742,12 @@ function simPalierLabel(pack, seg, jours) {
   return jours <= 1 ? label : label + ' · ' + pj + '€/j';
 }
 // État du déplacement (simulateur Tarifs)
-//   simCurrentKm : 0 = aucune adresse · nombre > 0 = distance routière aller simple
-//                  null = adresse saisie mais non localisable → sur devis
+//   simCurrentKm : null = aucune adresse · nombre ≥ 0 = distance routière aller simple
+//                  'devis' = adresse saisie mais imprécise / ambiguë / hors zone → sur devis
 //   simDeliveryMode : 'roundtrip' (livraison + reprise) · 'single' (l'un ou l'autre) · 'pickup'
-let simCurrentKm = 0;
+let simCurrentKm = null;
 let simDeliveryMode = 'pickup';
+let simAddrApprox = false; // true si distance estimée au centre d'une commune
 
 function simSetMode(mode) {
   simDeliveryMode = mode;
@@ -1759,7 +1765,8 @@ function simSetMode(mode) {
 }
 
 function simSetPickup() {
-  simCurrentKm = 0;
+  simCurrentKm = null;
+  simAddrApprox = false;
   if (typeof simDestLabel !== 'undefined') simDestLabel = '';
   const input = document.getElementById('sim-addr-input');
   const result = document.getElementById('sim-addr-result');
@@ -1771,7 +1778,8 @@ function simSetPickup() {
 // Résultat du calcul de déplacement pour l'état courant du simulateur Tarifs
 function simDeliveryResult() {
   if (simDeliveryMode === 'pickup') return aicComputeDelivery(0, 'pickup');
-  if (simCurrentKm === 0) return { status: 'empty', kmOneWay: 0, trips: 0, totalKm: 0, price: 0 };
+  if (simCurrentKm === null) return { status: 'empty', kmOneWay: 0, trips: 0, totalKm: 0, price: 0 };
+  if (simCurrentKm === 'devis') return { status: 'error', kmOneWay: 0, trips: 0, totalKm: 0, price: 0 };
   return aicComputeDelivery(simCurrentKm, simDeliveryMode);
 }
 
@@ -1810,8 +1818,8 @@ function simUpdate() {
     kmOut.textContent  = 'Saisissez l\'adresse';
   } else if (d.status === 'error') {
     depVal.textContent = 'Sur devis';
-    kmOut.textContent  = 'Adresse non localisée';
-    note.textContent   = 'Adresse non localisée automatiquement. Nous confirmons les frais de déplacement sur le devis officiel.';
+    kmOut.textContent  = 'À confirmer';
+    note.textContent   = 'Frais de déplacement non calculés automatiquement pour cette adresse (imprécise, ambiguë ou hors zone). Confirmés sur le devis officiel.';
     note.style.display = 'block';
   } else if (d.status === 'quote') {
     depVal.textContent = 'Sur devis';
@@ -1822,12 +1830,18 @@ function simUpdate() {
     depLabel.textContent = 'Frais de déplacement · ' + AIC_DELIVERY.pricePerKm.toString().replace('.', ',') + ' €/km';
     depVal.textContent = d.price + ' €';
     kmOut.textContent  = d.totalKm + ' km · ' + (d.trips === 2 ? '1 A/R (2 trajets)' : '2 A/R (4 trajets)');
-    if (d.status === 'auto-warn') {
-      note.textContent   = 'Longue distance (' + d.kmOneWay + ' km aller). Le calcul reste automatique mais un prestataire local peut être plus économique pour vous.';
+    const approxPrefix = simAddrApprox ? 'Estimation au niveau de la commune (adresse exacte recommandée pour le devis). ' : '';
+    if (d.totalKm === 0) {
+      depVal.textContent = 'Offert';
+      kmOut.textContent  = 'Sur Meximieux · déplacement offert';
+      note.textContent   = 'Adresse située à Meximieux : aucun frais de déplacement.';
+      note.style.display = 'block';
+    } else if (d.status === 'auto-warn') {
+      note.textContent   = approxPrefix + 'Longue distance (' + d.kmOneWay + ' km aller). Le calcul reste automatique mais un prestataire local peut être plus économique pour vous.';
       note.classList.add('warn');
       note.style.display = 'block';
     } else {
-      note.textContent   = d.totalKm + ' km × ' + AIC_DELIVERY.pricePerKm.toString().replace('.', ',') + ' €/km · ' + aicTripsLabel(simDeliveryMode) + '. Hors péages éventuels, confirmés sur le devis officiel.';
+      note.textContent   = approxPrefix + d.totalKm + ' km × ' + AIC_DELIVERY.pricePerKm.toString().replace('.', ',') + ' €/km · ' + aicTripsLabel(simDeliveryMode) + '. Hors péages éventuels, confirmés sur le devis officiel.';
       note.style.display = 'block';
     }
   }
@@ -1955,7 +1969,7 @@ function simBuildDevisPdf(logo) {
   if (d.status === 'pickup') lieuLine = 'Retrait au dépôt de Meximieux (gratuit)';
   else if (d.status === 'empty') lieuLine = 'Livraison sur site (adresse à préciser)';
   else if (depOnDevis) lieuLine = 'Livraison' + (simDestLabel ? ' · ' + simDestLabel : '') + ' · frais de déplacement sur devis';
-  else lieuLine = 'Livraison' + (simDestLabel ? ' · ' + simDestLabel : '') + ' · ' + d.totalKm + ' km (' + modeTripTxt + ')';
+  else lieuLine = 'Livraison' + (simDestLabel ? ' · ' + simDestLabel : '') + ' · ' + d.totalKm + ' km (' + modeTripTxt + ')' + (simAddrApprox ? ' · estimation au niveau commune' : '');
   doc.text('Lieu : ' + lieuLine, M, 122);
 
   // === TABLEAU PRIX ===
@@ -1963,7 +1977,7 @@ function simBuildDevisPdf(logo) {
   const desc = pkd.name + ' · ' + segLabel + '\nDétail du matériel fourni :\n' + pkd.items.map(i => '· ' + i).join('\n');
   rows.push([desc, '1 unité', fmt(price), '0 %', fmt(price)]);
   if (dep > 0) {
-    rows.push(['Frais de déplacement · ' + modeTripTxt + '\n' + d.totalKm + ' km × ' + kmPerKmTxt + ' depuis Meximieux (hors péages éventuels)', '1 unité', fmt(dep), '0 %', fmt(dep)]);
+    rows.push(['Frais de déplacement · ' + modeTripTxt + '\n' + d.totalKm + ' km × ' + kmPerKmTxt + ' depuis Meximieux (hors péages éventuels)' + (simAddrApprox ? '\nDistance estimée au centre de la commune — à confirmer sur adresse exacte' : ''), '1 unité', fmt(dep), '0 %', fmt(dep)]);
   } else if (depOnDevis) {
     rows.push(['Frais de déplacement\nLongue distance : établis sur devis officiel', '1 unité', 'Sur devis', '0 %', 'Sur devis']);
   }
@@ -2594,9 +2608,10 @@ function zoneTab(btn, id, type) {
 }
 
 /* ── ZONE SIM LIVRAISON ── */
-// zoneCurrentKm : 0 = aucune adresse · nombre = distance aller simple · null = sur devis
-let zoneCurrentKm = 0;
+// zoneCurrentKm : null = aucune adresse · nombre ≥ 0 = distance aller simple · 'devis' = sur devis
+let zoneCurrentKm = null;
 let zoneDeliveryMode = 'pickup';
+let zoneAddrApprox = false;
 
 function zoneSetMode(mode) {
   zoneDeliveryMode = mode;
@@ -2614,7 +2629,8 @@ function zoneSetMode(mode) {
 }
 
 function zoneSetPickup() {
-  zoneCurrentKm = 0;
+  zoneCurrentKm = null;
+  zoneAddrApprox = false;
   const input = document.getElementById('zone-addr-input');
   const result = document.getElementById('zone-addr-result');
   if (input) input.value = '';
@@ -2629,7 +2645,8 @@ function zoneSimUpdate() {
   const perKm = AIC_DELIVERY.pricePerKm.toString().replace('.', ',');
   let d;
   if (zoneDeliveryMode === 'pickup') d = aicComputeDelivery(0, 'pickup');
-  else if (zoneCurrentKm === 0) d = { status: 'empty' };
+  else if (zoneCurrentKm === null) d = { status: 'empty' };
+  else if (zoneCurrentKm === 'devis') d = { status: 'error' };
   else d = aicComputeDelivery(zoneCurrentKm, zoneDeliveryMode);
 
   if (d.status === 'pickup') {
@@ -2641,17 +2658,23 @@ function zoneSimUpdate() {
     depVal.textContent = 'à calculer';
     note.textContent = 'Saisissez l\'adresse de votre événement. Calcul : ' + perKm + ' €/km · ' + (zoneDeliveryMode === 'single' ? '2 trajets' : '4 trajets (livraison + reprise)') + ', hors péages éventuels.';
   } else if (d.status === 'error') {
-    kmOut.textContent = 'Adresse non localisée';
+    kmOut.textContent = 'À confirmer';
     depVal.textContent = 'Sur devis';
-    note.textContent = 'Adresse non localisée automatiquement. Nous confirmons les frais sur le devis.';
+    note.textContent = 'Adresse imprécise, ambiguë ou hors zone : frais confirmés sur le devis officiel.';
   } else if (d.status === 'quote') {
     kmOut.textContent = d.kmOneWay + ' km aller · hors calcul auto';
     depVal.textContent = 'Sur devis';
     note.textContent = 'Au-delà de ' + AIC_DELIVERY.quoteOnlyKm + ' km, la livraison est sur devis. Sur cette distance, un prestataire local est souvent plus économique.';
+  } else if (d.totalKm === 0) {
+    kmOut.textContent = 'Sur Meximieux · offert';
+    depVal.textContent = 'Offert';
+    note.textContent = 'Adresse située à Meximieux : aucun frais de déplacement.';
   } else {
     kmOut.textContent = d.totalKm + ' km · ' + (d.trips === 2 ? '2 trajets' : '4 trajets (livraison + reprise)');
     depVal.textContent = d.price + ' €';
-    note.textContent = d.totalKm + ' km × ' + perKm + ' €/km, hors péages éventuels' + (d.status === 'auto-warn' ? ' · longue distance, un prestataire local peut être plus économique' : '') + '.';
+    note.textContent = (zoneAddrApprox ? 'Estimation au niveau de la commune (adresse exacte recommandée). ' : '')
+      + d.totalKm + ' km × ' + perKm + ' €/km, hors péages éventuels'
+      + (d.status === 'auto-warn' ? ' · longue distance, un prestataire local peut être plus économique' : '') + '.';
   }
 }
 zoneSimUpdate();
@@ -2685,6 +2708,30 @@ async function aicGeocode(query) {
   }
 }
 
+// Qualifie une adresse retournée par la BAN.
+//   kind : 'precise' (numéro ou rue) · 'city' (commune / lieu-dit, approximation) · 'other'
+//   trusted : score de confiance BAN suffisant pour calculer une distance
+//   ambiguous : plusieurs communes homonymes dans les résultats (CP/département différents)
+function aicAddrQuality(feature, allFeatures) {
+  const p = feature.properties || {};
+  const t = p.type;
+  const kind = (t === 'housenumber' || t === 'street') ? 'precise'
+             : (t === 'municipality' || t === 'locality') ? 'city' : 'other';
+  const score = typeof p.score === 'number' ? p.score : 0;
+  const name = (p.city || p.name || '').toLowerCase();
+  const ambiguous = kind === 'city' && (allFeatures || []).some(o => {
+    const op = o.properties || {};
+    return o !== feature
+      && (op.type === 'municipality' || op.type === 'locality')
+      && (op.city || op.name || '').toLowerCase() === name
+      && (op.postcode || '') !== (p.postcode || '');
+  });
+  // Adresse précise : on fait confiance. Commune : il faut un score correct.
+  const trusted = kind === 'precise' ? score >= 0.3 : score >= 0.5;
+  return { kind: kind, score: score, trusted: trusted, ambiguous: ambiguous,
+           city: p.city || p.name || '', postcode: p.postcode || '', context: p.context || '' };
+}
+
 // Calcule la distance routière RÉELLE (aller simple) entre deux points GPS via OSRM public.
 // Retient l'itinéraire le plus COURT en km parmi les alternatives (pas forcément le plus
 // rapide), pour facturer le trajet le plus économique plutôt que l'autoroute par défaut.
@@ -2700,7 +2747,8 @@ async function aicRouteDistance(coordsA, coordsB) {
     const shortest = data.routes.reduce((a, b) => (b.distance < a.distance ? b : a));
     const km = shortest.distance / 1000;
     // Garde-fous : jamais un prix construit sur une distance aberrante
-    if (!isFinite(km) || km <= 0 || km > 4000) return null;
+    // (km === 0 est légitime : adresse située à Meximieux même)
+    if (!isFinite(km) || km < 0 || km > 4000) return null;
     return { km: km, minutes: Math.round((shortest.duration || 0) / 60) };
   } catch(e) {
     return null;
@@ -2741,17 +2789,23 @@ function aicSetupAddressWidget(inputId, suggId, loadId, resultId, onDistanceChan
         sugg.style.display = 'block';
         return;
       }
-      sugg.innerHTML = features.map((f, i) => 
-        '<div class="addr-suggestion" data-idx="' + i + '">' + 
-          f.properties.label.replace(/</g, '&lt;') + 
-        '</div>'
-      ).join('');
+      const esc = s => (s || '').replace(/</g, '&lt;');
+      sugg.innerHTML = features.map((f, i) => {
+        const p = f.properties || {};
+        const kindTxt = (p.type === 'municipality' || p.type === 'locality') ? 'commune'
+                      : p.type === 'street' ? 'rue' : '';
+        const meta = [kindTxt, p.context].filter(Boolean).join(' · ');
+        return '<div class="addr-suggestion" data-idx="' + i + '">' + esc(p.label) +
+          (meta ? '<span class="addr-suggestion-meta">' + esc(meta) + '</span>' : '') +
+        '</div>';
+      }).join('');
       sugg.style.display = 'block';
       sugg.querySelectorAll('.addr-suggestion').forEach(el => {
         el.addEventListener('click', async () => {
           const feature = features[parseInt(el.dataset.idx)];
           const label = feature.properties.label;
           const coords = feature.geometry.coordinates;
+          const qual = aicAddrQuality(feature, features);
           input.value = label;
           sugg.innerHTML = '';
           sugg.style.display = 'none';
@@ -2764,23 +2818,41 @@ function aicSetupAddressWidget(inputId, suggId, loadId, resultId, onDistanceChan
             if (btn) btn.addEventListener('click', () => {
               input.value = '';
               result.style.display = 'none';
-              onDistanceChange(null, '');
+              onDistanceChange(undefined, '', false); // undefined = adresse effacée
             });
           };
-          if (route === null) {
-            result.innerHTML = '<span class="addr-check">⚠️</span><span class="addr-result-text">Distance non calculable automatiquement pour cette adresse. <strong>Livraison sur devis</strong> — nous la confirmons rapidement.</span><button type="button" class="addr-clear" title="Effacer">×</button>';
+          // Adresse non localisable, non fiable, ou commune homonyme ambiguë :
+          // on ne facture jamais une distance au hasard → « sur devis ».
+          if (route === null || !qual.trusted || qual.ambiguous) {
+            let why = 'Distance non calculable automatiquement pour cette adresse.';
+            if (route !== null && qual.ambiguous)
+              why = 'Plusieurs communes portent ce nom (' + esc(label)
+                  + (qual.context ? ' · ' + esc(qual.context) : '')
+                  + '). Précisez le numéro et la rue pour lever l\'ambiguïté.';
+            else if (route !== null && !qual.trusted)
+              why = 'Adresse trop imprécise pour un calcul fiable. Indiquez le numéro et la rue.';
+            result.innerHTML = '<span class="addr-check">⚠️</span><span class="addr-result-text">'
+              + why + ' <strong>Livraison sur devis</strong> — nous la confirmons rapidement.'
+              + '</span><button type="button" class="addr-clear" title="Effacer">×</button>';
             result.style.display = 'flex';
             bindClear();
-            onDistanceChange(null, label);
+            onDistanceChange(null, label, false);
             return;
           }
           const km = Math.round(route.km);
           const hrs = Math.floor(route.minutes / 60), mins = route.minutes % 60;
           const dureeTxt = hrs > 0 ? (hrs + ' h ' + (mins < 10 ? '0' : '') + mins) : (mins + ' min');
-          result.innerHTML = '<span class="addr-check">✓</span><span class="addr-result-text"><strong>' + label + '</strong><br>' + km + ' km par la route depuis Meximieux · ~' + dureeTxt + ' de trajet</span><button type="button" class="addr-clear" title="Effacer">×</button>';
+          const approx = qual.kind === 'city';
+          const approxTxt = approx
+            ? '<br><span class="addr-approx">Adresse au niveau commune : ' + esc(qual.city)
+              + (qual.postcode ? ' (' + esc(qual.postcode) + ')' : '')
+              + (qual.context ? ' · ' + esc(qual.context) : '')
+              + '. Pour un devis ferme, indiquez le numéro et la rue.</span>'
+            : '';
+          result.innerHTML = '<span class="addr-check">✓</span><span class="addr-result-text"><strong>' + esc(label) + '</strong><br>' + km + ' km par la route depuis Meximieux · ~' + dureeTxt + ' de trajet' + approxTxt + '</span><button type="button" class="addr-clear" title="Effacer">×</button>';
           result.style.display = 'flex';
           bindClear();
-          onDistanceChange(route.km, label);
+          onDistanceChange(route.km, label, approx);
         });
       });
     }, 300);
@@ -2796,16 +2868,25 @@ function aicSetupAddressWidget(inputId, suggId, loadId, resultId, onDistanceChan
 
 // Initialisation des deux widgets d'adresse (Tarifs + Zone)
 // km : distance routière aller simple (nombre), null si adresse non localisée / sur devis
+// Traduit le retour du widget en état simulateur :
+//   undefined → adresse effacée (null)   ·   null → sur devis ('devis')   ·   nombre ≥ 0 → distance
+function aicAddrState(km) {
+  if (km === undefined) return null;
+  if (typeof km === 'number' && isFinite(km) && km >= 0) return km;
+  return 'devis';
+}
 document.addEventListener('DOMContentLoaded', function() {
   // Simulateur Tarifs
-  aicSetupAddressWidget('sim-addr-input', 'sim-addr-suggestions', 'sim-addr-loading', 'sim-addr-result', function(km, label) {
-    simCurrentKm = (typeof km === 'number' && isFinite(km)) ? km : null;
+  aicSetupAddressWidget('sim-addr-input', 'sim-addr-suggestions', 'sim-addr-loading', 'sim-addr-result', function(km, label, approx) {
+    simCurrentKm = aicAddrState(km);
+    simAddrApprox = !!approx;
     if (typeof simDestLabel !== 'undefined') simDestLabel = label || '';
     if (typeof simUpdate === 'function') simUpdate();
   });
   // Simulateur Zone
-  aicSetupAddressWidget('zone-addr-input', 'zone-addr-suggestions', 'zone-addr-loading', 'zone-addr-result', function(km, label) {
-    zoneCurrentKm = (typeof km === 'number' && isFinite(km)) ? km : null;
+  aicSetupAddressWidget('zone-addr-input', 'zone-addr-suggestions', 'zone-addr-loading', 'zone-addr-result', function(km, label, approx) {
+    zoneCurrentKm = aicAddrState(km);
+    zoneAddrApprox = !!approx;
     if (typeof zoneSimUpdate === 'function') zoneSimUpdate();
   });
 });
