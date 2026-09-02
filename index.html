@@ -2774,6 +2774,7 @@ function aicSetupAddressWidget(inputId, suggId, loadId, resultId, onDistanceChan
     clearTimeout(debounceTimer);
     const query = input.value.trim();
     result.style.display = 'none';
+    result.innerHTML = ''; // évite qu'un ancien résultat traîne pendant une nouvelle saisie
     if (query.length < 3) {
       sugg.innerHTML = '';
       sugg.style.display = 'none';
