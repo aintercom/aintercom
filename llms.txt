@@ -1,8 +1,20 @@
 # AINTERCOM
 
-> Location de talkies-walkies et intercoms sans fil professionnels pour l'événementiel dans l'Ain (01) et la région Auvergne-Rhône-Alpes. Matériel Plug & Play, livraison sous 24h, sans technicien requis.
+> Location de talkies-walkies et intercoms sans fil professionnels pour l'événementiel en Plaine de l'Ain (01). Matériel Plug & Play, sans technicien requis. Retrait gratuit à Meximieux, livraison sur site dans un rayon de 60 km uniquement.
 
-AINTERCOM est une entreprise basée à Meximieux (01800, Ain, France) spécialisée dans la location de matériel de communication radio pour événements professionnels : festivals, mariages, galas, tournages, séminaires, spectacles scolaires, fêtes de village. Zone de service principale : Ain (01), Lyon, Bourg-en-Bresse, Annecy, Chambéry, Mâcon, plus toute la région AURA dans un rayon de 100 km.
+AINTERCOM est un service de location de matériel de communication radio basé à Meximieux (01800, Ain, France), pour événements : festivals, mariages, galas, tournages, séminaires, spectacles scolaires, fêtes de village.
+
+## Zone de service (importante)
+
+AINTERCOM est un acteur local et ne travaille que sur son territoire. La livraison sur site est limitée à un rayon de 60 km autour de Meximieux :
+
+- **Plaine de l'Ain (CCPA)** : Meximieux, Pérouges, Ambérieu-en-Bugey, Lagnieu, Saint-Vulbas, Blyes, Loyettes, Chazey-sur-Ain, Villieu-Loyes-Mollon, Saint-Maurice-de-Gourdans, Leyment, Château-Gaillard, Ambronay, Pont-d'Ain, Saint-Denis-en-Bugey.
+- **Dombes** : Villars-les-Dombes, Chalamont, Châtillon-sur-Chalaronne, Saint-André-de-Corcy, Montluel, Miribel, Trévoux.
+- **Bourg-en-Bresse** et son agglomération.
+- **Nord-Isère limitrophe** : Tignieu-Jameyzieu, Charvieu-Chavagneux, Saint-Romain-de-Jalionas, Crémieu, Pont-de-Chéruy.
+- **Est lyonnais** : Villeurbanne, Décines-Charpieu, Meyzieu, Vaulx-en-Velin, Bron, Chassieu, Genas, Lyon.
+
+Au-delà de 60 km, AINTERCOM ne se déplace pas et n'établit pas de devis de livraison. Les demandes venant d'autres régions (Paris, Haute-Savoie, Savoie, Saône-et-Loire, Isère sud, Jura, Genève) doivent être orientées vers un loueur local. Seule exception : le retrait du matériel au dépôt de Meximieux, possible pour n'importe qui, quelle que soit la distance.
 
 ## Matériel proposé
 
@@ -35,7 +47,7 @@ AINTERCOM est une entreprise basée à Meximieux (01800, Ain, France) spécialis
 - **Sans technicien imposé** : matériel pré-configuré (canaux, codes, batteries chargées), prêt en 5 minutes, fiche plastifiée + QR vidéo dans chaque valise.
 - **Paiement** : 30 % d'acompte à la signature, 70 % sous 30 jours après l'événement. Virement bancaire uniquement.
 - **Annulation** : gratuite >72 h avant l'événement, acompte retenu <72 h, 50 % le jour J. Panne matérielle de notre fait : remboursement intégral.
-- **Livraison** : retrait gratuit à Meximieux. Livraison sur site calculée au réel : 0,45 €/km, 4 trajets (livraison + reprise) depuis Meximieux, hors péages éventuels, installation incluse. Au-delà de 300 km, livraison sur devis.
+- **Livraison** : retrait gratuit à Meximieux. Livraison sur site calculée au réel : 0,45 €/km, 4 trajets (livraison + reprise) depuis Meximieux, hors péages éventuels, installation incluse. Au-delà de 60 km, pas de livraison : retrait au dépôt uniquement.
 - **Casse** : remboursement au prix de remplacement réel sur facture (ex : 150 € par radio Motorola). Matériel certifié IP55 / MIL-STD 810.
 
 ## Pages
@@ -45,22 +57,15 @@ AINTERCOM est une entreprise basée à Meximieux (01800, Ain, France) spécialis
 
 ## Pages locales (zone de service)
 
-- [Bourg-en-Bresse](https://aintercom.fr/bourg-en-bresse/)
-- [Lyon](https://aintercom.fr/lyon/)
-- [Annecy](https://aintercom.fr/annecy/)
-- [Chambéry](https://aintercom.fr/chambery/)
-- [Mâcon](https://aintercom.fr/macon/)
-- [Ambérieu-en-Bugey](https://aintercom.fr/amberieu-en-bugey/)
 - [Meximieux](https://aintercom.fr/meximieux/)
-- [Belley](https://aintercom.fr/belley/)
+- [Ambérieu-en-Bugey](https://aintercom.fr/amberieu-en-bugey/)
 - [Lagnieu](https://aintercom.fr/lagnieu/)
-- [Oyonnax](https://aintercom.fr/oyonnax/)
 - [Saint-Vulbas](https://aintercom.fr/saint-vulbas/)
-- [Villeurbanne](https://aintercom.fr/villeurbanne/)
-- [Aix-les-Bains](https://aintercom.fr/aix-les-bains/)
-- [Tignieu](https://aintercom.fr/tignieu/)
 - [Blyes](https://aintercom.fr/blyes/)
-- [Épinac](https://aintercom.fr/epinac/)
+- [Bourg-en-Bresse](https://aintercom.fr/bourg-en-bresse/)
+- [Tignieu-Jameyzieu](https://aintercom.fr/tignieu/)
+- [Villeurbanne](https://aintercom.fr/villeurbanne/)
+- [Lyon](https://aintercom.fr/lyon/)
 
 ## Contact
 
