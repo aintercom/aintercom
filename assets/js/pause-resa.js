@@ -18,7 +18,6 @@
   if (!ACTIVE) return;
 
   const BASE = 'https://aintercom.fr';
-  const IG = 'https://www.instagram.com/aintercom.fr';
   const isHome = !!document.getElementById('devis-form') || !!document.getElementById('contact');
 
   const CSS = `
@@ -71,7 +70,6 @@ html.rp-paused #contact .container > :not(.rp-card){display:none !important}
     const tarifs = isHome ? '#tarifs' : BASE + '/#tarifs';
     return `<div class="rp-actions">
   <a class="rp-btn rp-btn-main" href="${tarifs}" data-rp-close>Voir les packs et tarifs</a>
-  <a class="rp-btn rp-btn-sec" href="${IG}" target="_blank" rel="noopener">Suivre la réouverture sur Instagram</a>
 </div>` + (ctx === 'card' ? `<p class="rp-mail">Pour toute autre question : <a href="mailto:contact@aintercom.fr">contact@aintercom.fr</a></p>` : '');
   }
 
