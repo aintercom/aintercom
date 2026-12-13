@@ -74,6 +74,10 @@
     if (oldNav) oldNav.remove();
     // Insère la nouvelle structure tout en haut du body
     document.body.insertAdjacentHTML('afterbegin', NAV_HTML);
+    // Pause des réservations (activée/désactivée dans pause-resa.js)
+    const rp = document.createElement('script');
+    rp.src = BASE + '/assets/js/pause-resa.js';
+    document.head.appendChild(rp);
   }
 
   // Toggle menu mobile (exposé sur window pour onclick HTML)
