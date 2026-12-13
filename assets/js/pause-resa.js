@@ -137,6 +137,7 @@ html.rp-paused #contact .container > :not(.rp-card){display:none !important}
 
     // Simulateur : plus de devis PDF (ni de notification associée)
     window.simDownloadDevis = function () { openModal(); };
+    window.simNotifyDevis = function () {};
     const pdfBtn = document.getElementById('sim-devis-btn');
     if (pdfBtn) pdfBtn.classList.add('rp-locked');
     const pdfLbl = document.getElementById('sim-devis-label');
