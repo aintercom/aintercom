@@ -2,9 +2,8 @@
    ════════════════════════════════════════════════════════════════
    Tout le parc est mobilisé sur un projet de 5 mois (déc. 2026 → avril 2027).
    Quand ACTIVE vaut true :
-     - accueil : fenêtre à la première visite de la session, formulaire de
-       devis remplacé par un message, bouton PDF du simulateur bloqué,
-       boutons "Réserver" et liens #contact qui ouvrent la fenêtre ;
+     - accueil : fenêtre une seule fois par visiteur, formulaire de devis
+       remplacé par un message, bouton PDF du simulateur désactivé ;
      - sous-pages (villes, insights) : bandeau sous le menu.
    POUR ROUVRIR LES RÉSERVATIONS : passer ACTIVE à false. Rien d'autre à toucher.
    ════════════════════════════════════════════════════════════════ */
@@ -47,8 +46,7 @@ html.rp-paused #contact .container > :not(.rp-card){display:none !important}
 .rp-banner-inner{max-width:1160px;margin:0 auto;padding:11px 36px;display:flex;align-items:center;gap:12px}
 .rp-banner strong{font-family:'Sora',sans-serif;color:#56B4FF;white-space:nowrap}
 .sim-devis-btn.rp-locked{opacity:.55;cursor:not-allowed}
-.rp-sm{display:none}
-@media (max-width:700px){.rp-lg{display:none}.rp-sm{display:inline}}
+@media (max-width:700px){.rp-nav{display:none !important}}
 @media (max-width:600px){
   .rp-modal{padding:30px 22px 22px}
   .rp-h{font-size:1.3rem}
@@ -57,8 +55,6 @@ html.rp-paused #contact .container > :not(.rp-card){display:none !important}
   .rp-banner-inner{padding:10px 18px;flex-direction:column;align-items:flex-start;gap:2px}
   .rp-actions .rp-btn{flex:1 1 100%}
 }`;
-
-  const LABEL_NAV = '<span class="rp-lg">Réservations en pause</span><span class="rp-sm">En pause</span>';
 
   const CORPS = `
 <span class="rp-tag"><span class="rp-dot"></span>Réservations en pause</span>
@@ -98,7 +94,7 @@ html.rp-paused #contact .container > :not(.rp-card){display:none !important}
     });
     document.addEventListener('keydown', onKey);
     overlay.querySelector('.rp-close').focus();
-    try { sessionStorage.setItem('rp-vu', '1'); } catch (e) {}
+    try { localStorage.setItem('rp-vu', '1'); } catch (e) {}
   }
 
   function closeModal() {
@@ -131,43 +127,35 @@ html.rp-paused #contact .container > :not(.rp-card){display:none !important}
       if (e.target && e.target.id === 'devis-form') {
         e.preventDefault();
         e.stopImmediatePropagation();
-        openModal();
       }
     }, true);
 
     // Simulateur : plus de devis PDF (ni de notification associée)
-    window.simDownloadDevis = function () { openModal(); };
+    window.simDownloadDevis = function () {};
     window.simNotifyDevis = function () {};
     const pdfBtn = document.getElementById('sim-devis-btn');
-    if (pdfBtn) pdfBtn.classList.add('rp-locked');
+    if (pdfBtn) { pdfBtn.classList.add('rp-locked'); pdfBtn.disabled = true; }
     const pdfLbl = document.getElementById('sim-devis-label');
     if (pdfLbl) pdfLbl.textContent = 'Réservations en pause jusqu\'à ' + FIN_MISSION;
     document.querySelectorAll('.sim-final-cta').forEach((a) => {
       a.textContent = 'Réouverture des réservations prévue en ' + REOUVERTURE;
     });
 
-    // Boutons "Réserver un kit" du menu
-    document.querySelectorAll('.btn-devis').forEach((a) => { a.innerHTML = LABEL_NAV; });
+    // Bouton "Réserver un kit" du menu : renvoie au message, masqué sur mobile
+    document.querySelectorAll('.btn-devis').forEach((a) => {
+      a.textContent = 'Réservations en pause';
+      a.classList.add('rp-nav');
+      a.setAttribute('href', '#contact');
+      a.removeAttribute('onclick');
+    });
     document.querySelectorAll('#mobileMenu a').forEach((a) => {
       if (/R[ée]server/i.test(a.textContent)) a.textContent = 'Réservations en pause';
     });
 
-    // Tout clic vers le devis ouvre la fenêtre
-    document.addEventListener('click', (e) => {
-      const a = e.target.closest && e.target.closest('a, button');
-      if (!a || (overlay && overlay.contains(a))) return;
-      const href = a.getAttribute('href') || '';
-      const versDevis = /#contact$/.test(href) || a.classList.contains('btn-devis') || a.classList.contains('sim-final-cta');
-      if (versDevis) {
-        e.preventDefault();
-        openModal();
-      }
-    }, true);
-
-    // Première visite de la session (ou arrivée directe sur #contact)
+    // Fenêtre : une seule fois par visiteur (pas à chaque visite ni à chaque clic)
     let vu = false;
-    try { vu = sessionStorage.getItem('rp-vu') === '1'; } catch (e) {}
-    if (!vu || location.hash === '#contact') setTimeout(openModal, 700);
+    try { vu = localStorage.getItem('rp-vu') === '1'; } catch (e) {}
+    if (!vu && location.hash !== '#contact') setTimeout(openModal, 700);
   }
 
   /* ── Sous-pages ──────────────────────────────────────────── */
@@ -180,8 +168,8 @@ html.rp-paused #contact .container > :not(.rp-card){display:none !important}
     if (anchor) anchor.insertAdjacentElement('afterend', banner);
     else document.body.insertAdjacentElement('afterbegin', banner);
 
-    // Les boutons devis renvoient vers l'accueil, qui affiche le message
-    document.querySelectorAll('.site-nav-cta').forEach((a) => { a.innerHTML = LABEL_NAV; });
+    // Bouton du menu : renvoie au message sur l'accueil, masqué sur mobile
+    document.querySelectorAll('.site-nav-cta').forEach((a) => { a.textContent = 'Réservations en pause'; a.classList.add('rp-nav'); });
     document.querySelectorAll('.site-nav-mobile-cta').forEach((a) => { a.textContent = 'Réservations en pause'; });
   }
 

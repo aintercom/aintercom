@@ -76,7 +76,7 @@
     document.body.insertAdjacentHTML('afterbegin', NAV_HTML);
     // Pause des réservations (activée/désactivée dans pause-resa.js)
     const rp = document.createElement('script');
-    rp.src = BASE + '/assets/js/pause-resa.js?v=4';
+    rp.src = BASE + '/assets/js/pause-resa.js?v=5';
     document.head.appendChild(rp);
   }
 
